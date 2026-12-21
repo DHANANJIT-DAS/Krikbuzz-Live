@@ -6,7 +6,7 @@ import { SALT_ROUNDS } from "../constants.js";
 
 const UserSchema = new mongoose.Schema({
 
-    fullName : {
+    name : {
         type: String,
         required: [true, "Name is required."],
         trim: true,
@@ -27,7 +27,7 @@ const UserSchema = new mongoose.Schema({
     role : {
         type: String,
         enum: ["fan", "admin"],
-        default: "admin",
+        default: "fan",
         required: true,
     }
 

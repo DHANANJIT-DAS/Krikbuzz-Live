@@ -34,14 +34,14 @@ const cookieOptions = {
 }
 
 
-const registerUser = async function (req, res) {
+const signUpUser = async function (req, res) {
 
-    const fullName = sanitise(req.body?.fullName);
+    const name = sanitise(req.body?.name);
     const email = sanitise(req.body?.email);
     const password = req.body?.password;
 
     const errors = [];
-    if (!fullName) 
+    if (!name) 
         errors.push("A name is required");
     if (!email || !isValidEmail(email)) 
         errors.push("A valid email address is required.");
@@ -67,7 +67,7 @@ const registerUser = async function (req, res) {
         }
 
         const newUser = new User({
-            fullName,
+            name,
             email,
             passwordHash: password,
         });
@@ -103,7 +103,7 @@ const registerUser = async function (req, res) {
 }
 
 
-const loginUser = async function (req, res) {
+const logInUser = async function (req, res) {
 
     const email = sanitise(req.body?.email);
     const password = req.body?.password;
@@ -167,7 +167,7 @@ const loginUser = async function (req, res) {
 }
 
 
-const logoutUser = async function (req, res) {
+const logOutUser = async function (req, res) {
 
     const refreshToken = req.cookies?.refreshToken;
 
@@ -270,4 +270,4 @@ const refreshUser = async function (req, res) {
 }
 
 
-export {registerUser, loginUser, logoutUser, refreshUser};
+export {signUpUser, logInUser, logOutUser, refreshUser};
