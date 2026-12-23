@@ -37,17 +37,18 @@ export function checkTeam(team) {
 export const allTeams = () => TEAMS.map((team) => checkTeam(toSimTeam(team)));
 
 
-export async function loadTeams(Team, ids) {
-    const isObjectId = (id) => /^[0-9a-f]{24}$/i.test(id);
-    const others = ids.filter((id) => !TEAMS.some((team) => team.code === id));
+export async function loadTeams(Team, codes) {
+    
+    const others = codes.filter((code) => !TEAMS.some((team) => team.code === code));
     const docs = others.length
-        ? await Team.find({ $or: [{ code: { $in: others } }, { _id: { $in: others.filter(isObjectId) } }] }).lean()
+        ? await Team.find({ $or: [{ code: { $in: others } }] }).lean()
         : [];
-    return ids.map((id) => {
-        const team = TEAMS.find((t) => t.code === id) ?? docs.find((d) => d.code === id || String(d._id) === id);
-        if (!team) throw problem(404, `There is no team "${id}"`);
+    return codes.map((code) => {
+        const team = TEAMS.find((t) => t.code === code) ?? docs.find((d) => d.code === code);
+        if (!team) throw problem(404, `There is no team "${code}"`);
         return checkTeam(toSimTeam(team));
     });
+    
 }
 
 
