@@ -86,7 +86,7 @@ const signUpUser = async function (req, res) {
 
         res.status(200).cookie("refreshToken", refreshToken, cookieOptions).json({
             success: true,
-            token:accessToken,
+            token: accessToken,
             user: newUser,
         });
 
@@ -150,7 +150,7 @@ const logInUser = async function (req, res) {
 
         res.status(200).cookie("refreshToken", refreshToken, cookieOptions).json({
             success: true,
-            accessToken,
+            token: accessToken,
             user,
         });
 
@@ -244,7 +244,7 @@ const refreshUser = async function (req, res) {
 
         res.status(200).cookie("refreshToken", newRefreshToken, cookieOptions).json({
             success: true,
-            accessToken: newAccessToken,
+            token: newAccessToken,
             user,
         });
 
