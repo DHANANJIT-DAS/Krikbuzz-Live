@@ -35,7 +35,7 @@ const getMatch = async (req, res) => {
 
     res.status(200).json({
         success: true,
-        match, 
+        matchScore: match, 
         balls: latest.reverse().map(toMessage),
     });
 }
@@ -63,4 +63,4 @@ const getBalls = async (req, res) => {
 }
 
 
-export {listMatches, getMatch, getBalls};
+export {loadScorecard, listMatches, getMatch, getBalls};

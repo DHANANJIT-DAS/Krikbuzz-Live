@@ -205,10 +205,13 @@ BallSchema.statics.record = async function record (ball, outcome) {
 };
 
 
-BallSchema.statics.since = async function since (matchId, seq = 0) {
-    if (typeof matchId !== "string") return []; // never let a query object like { $ne: null } through
+BallSchema.statics.since = async function since (matchId, seq = 0, newest = 0) {
+    if (typeof matchId !== "string") return [];
     const after = Number.isInteger(seq) && seq > 0 ? seq : 0;
-    const balls = await this.find({ matchId, seq: { $gt: after } }).sort({ seq: 1 }).lean();
+    const query = this.find({ matchId, seq: { $gt: after } });
+    const balls = newest > 0
+        ? (await query.sort({ seq: -1 }).limit(newest).lean()).reverse()
+        : await query.sort({ seq: 1 }).lean();
     return balls.map(toMessage);
 };
 
