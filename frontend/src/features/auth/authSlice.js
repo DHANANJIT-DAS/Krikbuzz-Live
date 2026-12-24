@@ -30,7 +30,7 @@ const authSlice = createSlice({
         })
         .addCase(signUpUser.fulfilled, (state, {payload}) => {
             state.user = payload.user;
-            state.accessToken = payload.accessToken;
+            state.accessToken = payload.token;
             state.isAuthenticated = true;
             state.isLoading = false;
         })
@@ -46,7 +46,7 @@ const authSlice = createSlice({
         })
         .addCase(logInUser.fulfilled, (state, {payload}) => {
             state.user = payload.user;
-            state.accessToken = payload.accessToken;
+            state.accessToken = payload.token;
             state.isAuthenticated = true;
             state.isLoading = false;
         })
@@ -67,7 +67,7 @@ const authSlice = createSlice({
         })
         .addCase(refreshUser.fulfilled, (state, {payload}) => {
             state.user = payload.user;
-            state.accessToken = payload.accessToken;
+            state.accessToken = payload.token;
             state.isAuthenticated = true;
             state.isLoading = false;
         })
