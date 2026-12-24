@@ -9,8 +9,7 @@ import { scorecardOf } from "../ball-simulator/simulator/scorecard.js";
 
 const PING_MS = 30_000;
 const MAX_WAITING_BYTES = 1_000_000;
-const REMEMBERED_BALLS = 150; 
-const MAX_REPLAY = 150;
+const REMEMBERED_BALLS = 150; // the newest balls of each match, kept in memory for quick reconnects
 
 export const eventHandler = new EventEmitter({captureRejections: true});
 eventHandler.on("error", (error) => console.error("A match listener failed:", error));
@@ -104,14 +103,14 @@ export function startMatchSocket(server) {
         if (catchUpFromMemory(socket, since)) return;
         let last = since ?? 0;
         if (since !== null) {
-            for (const ball of await Ball.since(socket.matchId, since, MAX_REPLAY)) {
+            for (const ball of await Ball.since(socket.matchId, since)) {
                 if (socket.readyState !== socket.OPEN) return;
                 await sendAndWait(socket, JSON.stringify(ball));
                 last = ball.seq;
             }
         }
         
-        const matchScore = recent.get(socket.matchId)?.match ?? await loadScorecard(socket.matchId);
+        const matchScore = recent.get(socket.matchId)?.matchScore ?? await loadScorecard(socket.matchId);
         
         if (matchScore) socket.send(scorecardMessage(matchScore));
         for (const message of socket.waiting) { // step 3
@@ -124,6 +123,9 @@ export function startMatchSocket(server) {
     function catchUpFromMemory(socket, since) {
         const memory = recent.get(socket.matchId);
         if (!memory?.matchScore) return false;
+        // Memory is short after a server restart, and it never has more than REMEMBERED_BALLS. If the
+        // first missed ball is not in it, return false, and the database gives all of them.
+        if (since !== null && since < memory.balls[0].seq - 1) return false;
         if (since !== null) {
             for (const ball of memory.balls) if (ball.seq > since) socket.send(ball.text);
         }
@@ -202,3 +204,5 @@ function removeFrom(map, key, value) {
 }
 
 const sendAndWait = (socket, text) => new Promise((resolve) => { socket.send(text, resolve); });
+
+
