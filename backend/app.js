@@ -6,16 +6,15 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 
 import { startMatchSocket } from "./socket/match.socket.js";
-import { matchEvents } from "./ball-simulator/runSimulator.js";
 
-import verifyAuth from "./middlewares/verifyAuth.js";
+import verifyAuth from "./middlewares/verifyAuth.middleware.js";
 
 import authRoutes from "./routes/auth.routes.js";
-import MatchRoutes from "./routes/match.route.js";
+import MatchRoutes from "./routes/match.routes.js";
 
 const app = express();
 const httpServer = createServer(app);
-startMatchSocket(httpServer, matchEvents);
+startMatchSocket(httpServer);
 
 app.use(express.json());
 app.use(express.urlencoded({
@@ -40,6 +39,7 @@ app.get("/api/health", (req, res) => {
 
 app.use("/api/auth", authRoutes);
 app.use("/api/matches", verifyAuth, MatchRoutes);
+
 
 
 export default httpServer;

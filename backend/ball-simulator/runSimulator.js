@@ -1,4 +1,4 @@
-import { EventEmitter } from "node:events";
+import { eventHandler } from "../socket/match.socket.js";
 import Ball from "../models/ball.model.js";
 import MatchState from "../models/match.model.js";
 import Team from "../models/team.model.js";
@@ -9,9 +9,6 @@ import { allTeams, loadTeams } from "./simulator/teamLoader.js";
 const intervalMs = 2500;
 const running = new Map();
 
-
-export const matchEvents = new EventEmitter({ captureRejections: true });
-matchEvents.on("error", (error) => console.error("A match listener failed:", error));
 
 
 async function saveBall(matchId, { ball, outcome, state }) {
@@ -80,7 +77,7 @@ async function play(matchId, options) {
         simulator = new MatchSimulator({ matchId, intervalMs, saveTimeoutMs: 8000, store: { load: loadMatch, save: saveBall }, ...options });
         running.set(matchId, simulator);
         for (const event of ["ball", "over", "innings", "match", "saveFailed"]) {
-            simulator.on(event, (data) => matchEvents.emit(event, matchId, data, simulator.state));
+            simulator.on(event, (data) => eventHandler.emit(event, matchId, data, simulator.state));
         }
         if (options.playOnce) simulator.on("match", () => running.delete(matchId));
     }
