@@ -1,9 +1,9 @@
 import Prediction from "../models/prediction.model.js";
-import { currentMatch } from "../services/prediction.services.js";
+import { currentMatch } from "../services/prediction.service.js";
 
 
 const toPick = ({ cycle, innings, over, bucket, points, runs }) => ({ cycle, innings, over, bucket, points, runs });
-const position = ({ innings, over }) => innings * 100 + over; // innings 2 over 1 comes after innings 1 over 20
+const position = ({ innings, over }) => innings * 100 + over;
 
 const serverError = (res, error) => {
     console.error("[Predictions] posting error ", error);

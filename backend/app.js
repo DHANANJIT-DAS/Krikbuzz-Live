@@ -23,7 +23,7 @@ app.use(express.urlencoded({
 app.use(cookieParser());
 app.use(
     cors({
-        origin: process.env.CORS_ORIGIN,
+        origin: process.env.CLIENT_ORIGIN,
         credentials: true,
         methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
         allowedHeaders: ["Content-Type", "Authorization"],

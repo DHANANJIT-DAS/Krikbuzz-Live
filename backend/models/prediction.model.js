@@ -43,11 +43,11 @@ const PredictionSchema = new mongoose.Schema({
     points: { 
         type: Number, 
         default: null 
-    }, // 10, 3 or 0 after the over
+    },
     runs: { 
         type: Number, 
         default: null 
-    },   // the runs of the over, after the over
+    }, 
 
 }, { timestamps: true });
 
