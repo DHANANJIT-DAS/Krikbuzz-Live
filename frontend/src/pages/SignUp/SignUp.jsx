@@ -20,7 +20,7 @@ const schema = yup.object({
 
 });
 
-export default function Signup() {
+export default function SignUp() {
     
     const dispatch = useDispatch();
     const { register, handleSubmit, setError, formState: { errors, isSubmitting } } = useForm({

@@ -4,7 +4,7 @@ import { Routes, Route } from "react-router-dom";
 import Landing from "@/pages/Landing/Landing";
 import SignUp from "@/pages/SignUp/SignUp.jsx";
 import Dashboard from "@/pages/Dashboard/Dashboard.jsx";
-import LogIn from "./pages/LogIn/Login.jsx";
+import LogIn from "@/pages/LogIn/LogIn.jsx";
 
 
 export default function App () {
