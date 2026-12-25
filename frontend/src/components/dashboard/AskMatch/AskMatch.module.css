@@ -1,0 +1,118 @@
+/* The colours come from the variables of the dashboard page.
+   The value after the comma is used when a variable does not exist. */
+
+.section { align-self: stretch; min-width: 0; }
+
+.card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px;
+    border: 1px solid rgb(245 158 11 / 0.4);
+    border-radius: 4px;
+    background: var(--panel, #12151b);
+    color: var(--text, #f3f5f7);
+}
+
+.icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border: 1px solid rgb(245 158 11 / 0.4);
+    border-radius: 4px;
+    background: rgb(245 158 11 / 0.14);
+    color: var(--amber, #f59e0b);
+    font: 700 14px/1 "Space Mono", monospace;
+}
+
+.cardText { flex: 1; min-width: 0; }
+.title { margin: 0; color: var(--amber, #f59e0b); font: 700 15px/1.3 "Chakra Petch", sans-serif; text-transform: uppercase; }
+.note { margin: 0; color: var(--muted, #9ca3af); font-size: 14px; line-height: 1.5; }
+
+.button {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    min-height: 44px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 4px;
+    background: var(--amber, #f59e0b);
+    color: #090b0e;
+    font: 700 13px/1 "Space Mono", monospace;
+    text-decoration: none;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+.button:hover { background: #fbbf24; }
+.button:disabled { background: #2a313e; color: #c3c9d4; cursor: default; }
+
+/* ---------------------------------------------------------- the window */
+
+.dialog {
+    position: fixed;
+    inset: auto 16px 16px auto;
+    width: min(440px, calc(100vw - 32px));
+    max-width: none;
+    height: min(620px, calc(100dvh - 32px));
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 1px solid rgb(245 158 11 / 0.5);
+    border-radius: 6px;
+    background: var(--panel, #12151b);
+    color: var(--text, #f3f5f7);
+}
+.dialog::backdrop { background: rgb(0 0 0 / 0.6); }
+
+.window { display: flex; flex-direction: column; height: 100%; }
+.head { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 8px 20px; border-bottom: 1px solid var(--line, #272d3a); }
+
+.close { width: 44px; height: 44px; border: 0; border-radius: 4px; background: none; color: var(--muted, #9ca3af); font: 400 26px/1 sans-serif; cursor: pointer; }
+.close:hover { color: var(--text, #f3f5f7); }
+
+.log { display: grid; flex: 1; align-content: start; gap: 20px; padding: 18px 20px; overflow-y: auto; overflow-wrap: anywhere; }
+.question { margin: 0 0 6px; color: var(--amber, #f59e0b); font: 700 13px/1.5 "Space Mono", monospace; }
+.answer { margin: 0; font-size: 15px; line-height: 1.6; }
+.asked { margin: 4px 0 0; color: var(--muted, #9ca3af); font: 400 12px/1.5 "Space Mono", monospace; }
+.problem { margin: 0; color: #fb7185; font-size: 15px; line-height: 1.6; }
+.retry { min-height: 44px; padding: 0 6px; border: 0; background: none; color: var(--text, #f3f5f7); font: inherit; text-decoration: underline; cursor: pointer; }
+
+.examples { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 14px 12px; }
+.examples button {
+    min-height: 44px;
+    padding: 8px 14px;
+    border: 1px solid #667085;
+    border-radius: 4px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+.examples button:hover { border-color: var(--amber, #f59e0b); }
+
+.form { display: flex; gap: 10px; padding: 14px; border-top: 1px solid var(--line, #272d3a); }
+.form input {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid #667085;
+    border-radius: 4px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 16px; /* smaller text makes an iPhone zoom in */
+}
+.form input::placeholder { color: var(--muted, #9ca3af); opacity: 1; }
+.form > a { flex: 1; }
+
+.dialog :focus-visible,
+.button:focus-visible { outline: 2px solid var(--cyan, #22d3ee); outline-offset: 2px; }
+
+@media (max-width: 760px) {
+    .dialog { inset: auto 0 0; width: 100%; height: min(620px, 88dvh); border-width: 1px 0 0; border-radius: 10px 10px 0 0; }
+}

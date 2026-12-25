@@ -1,0 +1,124 @@
+@import "tailwindcss";
+
+:root {
+
+    --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+    --color-bg: #f5f3ef;
+    --color-bg-glass: rgb(245 243 239 / 0.85);
+    --color-surface: #fbfaf8;
+    --color-glass: rgb(255 255 255 / 0.62);
+    --color-glass-line: rgb(255 255 255 / 0.8);
+    --color-ink: #121212;
+    --color-muted: #5d5a56;
+    --color-line: rgb(18 18 18 / 0.09);
+    --color-line-strong: rgb(18 18 18 / 0.18);
+    --color-field-line: #8a8784;
+
+    --color-brand: #dc2f26;
+    --color-brand-strong: #bf241c;
+    --color-brand-text: #c4271e;
+    --color-brand-soft: #fbe3e0;
+    --color-brand-on-dark: #ff6b61;
+    --color-dot: #f4aca5;
+
+    --color-dark: #0e1316;
+    --color-dark-surface: #151b1f;
+    --color-dark-line: rgb(255 255 255 / 0.08);
+    --color-dark-muted: #8d969c;
+    --color-on-dark: #f5f3ef;
+
+    --radius-sm: 10px;
+    --radius-md: 16px;
+    --radius-lg: 24px;
+    --radius-xl: 32px;
+    --radius-pill: 999px;
+
+    --container: 1120px;
+    --gutter: clamp(16px, 4vw, 40px);
+    --gutter-sm: clamp(8px, 1.5vw, 16px);
+    --header-h: 64px;
+    --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+    --shadow-sm: 0 1px 2px rgb(18 18 18 / 0.04), 0 8px 24px -12px rgb(18 18 18 / 0.12);
+    --shadow-lg: 0 24px 48px -16px rgb(18 18 18 / 0.45);
+}
+
+:root {
+
+    --color-obsidian: #090b0e;
+    --color-carbon: #12151b;
+    --color-panel: #181c24;
+    --color-stroke: #272d3a;
+    --color-text: #f3f4f6;
+    --color-dim: #9ca3af;
+
+    --color-gold: #f59e0b;
+    --color-cyan: #22d3ee;
+    --color-crimson: #e11d48;
+    --color-emerald: #34d399;
+    --color-cyan-line: rgb(34 211 238 / 0.45);
+    --color-gold-line: rgb(245 158 11 / 0.4);
+
+    --font-display: 'Chakra Petch', 'Inter', system-ui, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+    --radius-desk: 4px;
+    --desk-width: 1280px;
+    --desk-gutter: clamp(16px, 3vw, 32px);
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html {
+        scroll-behavior: smooth;
+    }
+}
+
+body {
+    margin: 0;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+figure,
+blockquote {
+    margin: 0;
+}
+
+ul,
+ol {
+    padding: 0;
+    list-style: none;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button {
+    font: inherit;
+    color: inherit;
+}
+
+svg {
+    display: block;
+}
+
+:focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 3px;
+}

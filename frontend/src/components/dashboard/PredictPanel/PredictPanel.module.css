@@ -1,0 +1,112 @@
+/* PredictPanel and Leaderboard. The colours come from the variables of the dashboard page.
+   The value after the comma is used when a variable does not exist. */
+
+.panel {
+    padding: 18px 20px;
+    border: 1px solid var(--line, #272d3a);
+    border-radius: 4px;
+    background: var(--panel, #12151b);
+    color: var(--text, #f3f5f7);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 14px; }
+.title { margin: 0; font: 700 18px/1.3 "Chakra Petch", sans-serif; text-transform: uppercase; }
+
+.badge {
+    margin: 0;
+    padding: 4px 10px;
+    border: 1px solid var(--line, #272d3a);
+    border-radius: 4px;
+    color: var(--amber, #f59e0b);
+    font: 400 12px/1.6 "Space Mono", monospace;
+}
+
+.muted { margin: 0; color: var(--muted, #9ca3af); }
+.good { margin: 0; color: var(--green, #34d399); font-weight: 600; }
+
+/* ---------------------------------------------------------- buckets */
+
+.buckets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; border: 0; }
+.legend { margin-bottom: 10px; padding: 0; color: var(--muted, #9ca3af); }
+
+.bucket {
+    position: relative;
+    display: grid;
+    gap: 4px;
+    min-height: 64px;
+    padding: 12px;
+    border: 1px solid #667085;
+    border-radius: 4px;
+    font-family: "Space Mono", monospace;
+    font-size: 13px;
+    cursor: pointer;
+}
+.bucket span { color: var(--muted, #9ca3af); }
+.bucket input { position: absolute; inset: 0; opacity: 0; cursor: inherit; } /* still works with the keyboard */
+.bucket:has(input:focus-visible) { outline: 2px solid var(--cyan, #22d3ee); outline-offset: 2px; }
+
+.bucketOn { border-color: var(--cyan, #22d3ee); box-shadow: inset 0 0 0 1px var(--cyan, #22d3ee); }
+.bucketOn strong,
+.bucketOn span { color: var(--cyan, #22d3ee); }
+
+.buckets:disabled .bucket { border-color: var(--line, #272d3a); cursor: default; }
+.buckets:disabled .bucketOn { border-color: var(--cyan, #22d3ee); }
+
+/* ---------------------------------------------------------- lock button and results */
+
+.action { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; }
+
+.button {
+    display: inline-grid;
+    place-items: center;
+    min-height: 44px;
+    padding: 8px 20px;
+    border: 0;
+    border-radius: 4px;
+    background: var(--cyan, #22d3ee);
+    color: #090b0e;
+    font: 700 13px/1.4 "Space Mono", monospace;
+    text-decoration: none;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+.button:disabled { background: #2a313e; color: #c3c9d4; cursor: default; }
+.button:focus-visible { outline: 2px solid var(--text, #f3f5f7); outline-offset: 2px; }
+
+.problem { margin: 12px 0 0; color: #fb7185; }
+.problem:empty { display: none; }
+
+.results {
+    display: grid;
+    gap: 6px;
+    margin: 14px 0 0;
+    padding: 14px 0 0;
+    border-top: 1px solid var(--line, #272d3a);
+    color: var(--muted, #9ca3af);
+    list-style: none;
+}
+
+/* ---------------------------------------------------------- leaderboard */
+
+.table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.table th,
+.table td { padding: 11px 8px; border-top: 1px solid var(--line, #272d3a); text-align: left; }
+.table thead th { border-top: 0; color: var(--muted, #9ca3af); font: 400 12px/1.6 "Space Mono", monospace; text-transform: uppercase; }
+.table tbody th { font-weight: 600; overflow-wrap: anywhere; }
+.table .number { font-weight: 700; text-align: right; }
+.me { background: rgb(245 158 11 / 0.12); }
+.me th,
+.me td { color: var(--amber, #f59e0b); }
+.table + .muted { margin-top: 12px; }
+
+@media (max-width: 560px) {
+    .panel { padding: 16px 14px; }
+    .buckets { gap: 8px; }
+    .bucket { padding: 10px 8px; font-size: 12px; }
+    .action,
+    .button { width: 100%; }
+    .action { flex-direction: column; align-items: stretch; }
+    .wide { display: none; }
+}
