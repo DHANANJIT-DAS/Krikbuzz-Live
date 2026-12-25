@@ -2,7 +2,9 @@ import Router from "express";
 import { getBalls, getMatch, listMatches } from "../controllers/match.controller.js";
 import { getChat, postChat } from "../controllers/chat.controller.js";
 import { getLeaderboard, getMyPredictions, postPrediction } from "../controllers/prediction.controller.js";
+import { getMyQuestions, postAsk } from "../controllers/ask.controller.js";
 import { chatLimit } from "../middlewares/chatLimit.middleware.js";
+import { askLimit } from "../middlewares/askLimit.middleware.js";
 
 
 
@@ -20,6 +22,10 @@ router.route("/:id/chat").post(chatLimit, safe(postChat));
 router.route("/:id/leaderboard").get(safe(getLeaderboard));
 router.route("/:id/predictions").get(safe(getMyPredictions));
 router.route("/:id/predictions").post(safe(postPrediction));
+
+
+router.route("/:id/ask").get(safe(getMyQuestions));
+router.route("/:id/ask").post(askLimit, postAsk);
 
 
 export default router;

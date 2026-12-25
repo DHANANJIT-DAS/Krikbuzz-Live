@@ -5,14 +5,6 @@ import { currentMatch } from "../services/prediction.service.js";
 const toPick = ({ cycle, innings, over, bucket, points, runs }) => ({ cycle, innings, over, bucket, points, runs });
 const position = ({ innings, over }) => innings * 100 + over;
 
-const serverError = (res, error) => {
-    console.error("[Predictions] posting error ", error);
-    return res.status(500).json({ 
-        success: false,
-        message: "Something went wrong. Please try again." 
-    });
-};
-
 
 const postPrediction = async (req, res) => {
 
@@ -75,19 +67,31 @@ const postPrediction = async (req, res) => {
 
     } catch (error) {
 
-        if (error.code === 11000) return res.status(409).json({ 
-            success: false,
-            message: `You have already predicted over ${req.body.over}` 
-        });
+        if (error.code === 11000) {
 
-        if (error.name === "ValidationError") {
+            return res.status(409).json({ 
+                success: false,
+                message: `You have already predicted over ${req.body.over}` 
+            });
+        }
+
+        else if (error.name === "ValidationError") {
+
             return res.status(400).json({ 
                 success: false,
                 message: "Send innings (1 or 2), over (1 to 20) and bucket (0-5, 6-10 or 11+)" 
             });
-        }
 
-        return serverError(res, error);
+        } else {
+
+            console.error("[Predictions] posting error ", error);
+            return res.status(500).json({ 
+                success: false,
+                message: "Something went wrong. Please try again." 
+            });
+
+        }
+  
     }
 };
 
@@ -118,7 +122,11 @@ const getMyPredictions = async (req, res) => {
 
     } catch (error) {
 
-        return serverError(res, error);
+        console.error("[Predictions] fetching error ", error);
+        return res.status(500).json({ 
+            success: false,
+            message: "Something went wrong. Please try again." 
+        });
 
     }
 };
@@ -146,7 +154,11 @@ const getLeaderboard = async (req, res) => {
 
     } catch (error) {
 
-        return serverError(res, error);
+        console.error("[Predictions] leaderboard fetching error ", error);
+        return res.status(500).json({ 
+            success: false,
+            message: "Something went wrong. Please try again." 
+        });
 
     }
 };

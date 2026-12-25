@@ -9,16 +9,20 @@ import { scorecardOf } from "../ball-simulator/simulator/scorecard.js";
 
 const PING_MS = 30_000;
 const MAX_WAITING_BYTES = 1_000_000;
-const REMEMBERED_BALLS = 150; // the newest balls of each match, kept in memory for quick reconnects
+const REMEMBERED_BALLS = 150; 
+const REMEMBERED_LINES = 60;
 
 export const eventHandler = new EventEmitter({captureRejections: true});
 eventHandler.on("error", (error) => console.error("A match listener failed:", error));
+
+const liveMatch = new Map();
+
+export const isWatched = (matchId) => liveMatch.has(matchId);
 
 export function startMatchSocket(server) {
 
     const sockets = new Map();
     const onlineUsers = new Map();
-    const liveMatch = new Map();
     const recent = new Map();
 
     const wss = new WebSocketServer({
@@ -113,6 +117,7 @@ export function startMatchSocket(server) {
         const matchScore = recent.get(socket.matchId)?.matchScore ?? await loadScorecard(socket.matchId);
         
         if (matchScore) socket.send(scorecardMessage(matchScore));
+        if (since !== null) sendLines(socket);
         for (const message of socket.waiting) { // step 3
             if (message.type !== "ball" || message.seq > last) socket.send(message.text);
         }
@@ -123,19 +128,25 @@ export function startMatchSocket(server) {
     function catchUpFromMemory(socket, since) {
         const memory = recent.get(socket.matchId);
         if (!memory?.matchScore) return false;
-        // Memory is short after a server restart, and it never has more than REMEMBERED_BALLS. If the
-        // first missed ball is not in it, return false, and the database gives all of them.
+        
         if (since !== null && since < memory.balls[0].seq - 1) return false;
         if (since !== null) {
             for (const ball of memory.balls) if (ball.seq > since) socket.send(ball.text);
         }
         socket.send(scorecardMessage(memory.matchScore));
+        if (since !== null) sendLines(socket);
         socket.waiting = null;
         return true;
     }
 
+
+    function sendLines(socket) {
+        const lines = recent.get(socket.matchId)?.lines ?? [];
+        if (lines.length) socket.send(JSON.stringify({ type: "commentary", lines }));
+    }
+
     function remember(matchId, seq, text, matchScore) {
-        if (!recent.has(matchId)) recent.set(matchId, { balls: [], matchScore: null });
+        if (!recent.has(matchId)) recent.set(matchId, { balls: [], lines: [], matchScore: null });
         const memory = recent.get(matchId);
         memory.balls.push({ seq, text });
         if (memory.balls.length > REMEMBERED_BALLS) memory.balls.shift();
@@ -149,12 +160,25 @@ export function startMatchSocket(server) {
         try {
             matchScore = scorecardOf(state);
         } catch (error) {
-            console.error("Scorecard not made:", error.message); // the next ball makes a new one
+            console.error("Scorecard not made:", error.message);
         }
         remember(matchId, ball.seq, text, matchScore);
         if (!liveMatch.has(matchId)) return; // nobody is watching
         broadcast(matchId, "ball", ball.seq, text);
         if (matchScore) broadcast(matchId, "scorecard", matchScore.seq, scorecardMessage(matchScore));
+    });
+
+    
+    eventHandler.on("commentary", (matchId, lines) => {
+        const memory = recent.get(matchId);
+        if (memory) {
+            for (const { seq, commentary } of lines) {
+                const saved = memory.balls.find((ball) => ball.seq === seq);
+                if (saved) saved.text = JSON.stringify({ ...JSON.parse(saved.text), commentary });
+            }
+            memory.lines = [...memory.lines, ...lines].slice(-REMEMBERED_LINES);
+        }
+        broadcast(matchId, "commentary", null, JSON.stringify({ type: "commentary", lines }));
     });
 
     eventHandler.on("chat", (matchId, message) => {
