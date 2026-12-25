@@ -4,6 +4,7 @@ import apiClient from "@/api/axiosInstance.js";
 import { selectAccessToken, selectCurrentUser } from "@/features/auth/authSlice.js";
 import { connectionChanged, matchMessagesReceived, selectMatchEntry } from "@/features/match/matchSlice.js";
 import { chatMessagesReceived } from "@/features/chat/chatSlice.js";
+import { leaderboardsReceived } from "@/features/prediction/predictionSlice";
 
 
 
@@ -52,9 +53,9 @@ const  useSocketHook = (matchId, ready) => {
                 if (mine.length) store.dispatch(action({ matchId, messages: mine }));
             };
             
-            send(matchMessagesReceived, "ball", "scorecard");
+            send(matchMessagesReceived, "ball", "scorecard", "commentary");
             send(chatMessagesReceived, "chat");
-            // send(leaderboardsReceived, "leaderboard");
+            send(leaderboardsReceived, "leaderboard");
         }
 
         function connect () {

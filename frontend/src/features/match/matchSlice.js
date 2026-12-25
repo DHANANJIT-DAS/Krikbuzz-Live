@@ -31,6 +31,13 @@ function setScorecard(entry, matchScore) {
     if (!entry.matchScore || matchScore.seq >= entry.matchScore.seq) entry.matchScore = matchScore;
 }
 
+function addCommentary(entry, lines) {
+    for (const { seq, commentary } of lines) {
+        const ball = entry.balls.find((ball) => ball.seq === seq);
+        if (ball) ball.commentary = commentary;
+    }
+}
+
 const matchSlice = createSlice({
 
     name: "match",
@@ -47,6 +54,7 @@ const matchSlice = createSlice({
                     setScorecard(entry, message.matchScore);
                     entry.fansCount = message.fansCount;
                 }
+                if (message.type === "commentary") addCommentary(entry, message.lines);
             }
         },
 
