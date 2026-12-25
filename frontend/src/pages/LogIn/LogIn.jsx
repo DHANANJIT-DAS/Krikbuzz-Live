@@ -11,7 +11,7 @@ const schema = yup.object({
     password: yup.string().required("Enter your password."),
 });
 
-export default function Login() {
+export default function LogIn() {
     const dispatch = useDispatch();
     const { register, handleSubmit, setError, setFocus, formState: { errors, isSubmitting } } = useForm({
         resolver: yupResolver(schema),
