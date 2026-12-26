@@ -4,10 +4,11 @@ import { Link, useLocation } from "react-router-dom";
 import { selectCurrentUser } from "@/features/auth/authSlice";
 import { selectQuestions } from "@/features/ask/askSlice";
 import { askMatch, fetchQuestions } from "@/features/ask/askThunks";
+import useVoice from "@/hooks/voice.hooks.js";
 import styles from "./AskMatch.module.css";
 
 const MAX_QUESTION = 200; // the same as in question.model.js
-const EXAMPLES = ["Who is the top scorer?", "What happened in the last over?", "Who has the most wickets?"];
+const EXAMPLES = ["Who is the top scorer?", "What happened in the last over?", "What is my rank?"];
 
 // The answers come only from the saved data of this match.
 // Wide screen: a card that opens a small window. Phone: a tab of its own, `isOpen` when it is the open tab.
@@ -24,6 +25,9 @@ export default function AskMatch({ matchId, isOpen = false }) {
     const input = useRef(null);
     const log = useRef(null);
     const isPhone = useIsPhone();
+    // A question that was asked by voice also gets its answer by voice.
+    const voice = useVoice((question) => ask(question.slice(0, MAX_QUESTION), true));
+    const { cancel: cancelVoice } = voice;
 
     const userId = user?._id ?? null;
     const waiting = Boolean(current) && !current.problem;
@@ -39,22 +43,42 @@ export default function AskMatch({ matchId, isOpen = false }) {
         log.current?.scrollTo({ top: log.current.scrollHeight });
     }, [questions, current, isOpen, isPhone]);
 
+    // Can the fan see the answers now? On a phone: the tab is open. On a wide screen: the window is open.
+    const shown = useRef(false);
+    useEffect(() => {
+        if (!isPhone) return undefined;
+        shown.current = isOpen;
+        return () => { // he goes to another tab: close the microphone and stop reading
+            shown.current = false;
+            cancelVoice();
+        };
+    }, [isPhone, isOpen, cancelVoice]);
+
     const open = () => {
+        shown.current = true;
         dialog.current.showModal();
         log.current.scrollTo({ top: log.current.scrollHeight });
         // Not on a touch screen: there the keyboard would cover the example questions.
         if (window.matchMedia("(pointer: fine)").matches) input.current?.focus();
     };
 
-    const ask = async (question) => {
+    const close = () => { // also runs when he presses Escape
+        shown.current = false;
+        cancelVoice();
+    };
+
+    const ask = async (question, byVoice = false) => {
         if (!question || waiting) return;
+        voice.stopSpeaking();
         setCurrent({ question });
         setText("");
         try {
-            await dispatch(askMatch({ matchId, question })).unwrap(); // the slice adds the question and its answer
+            const { answered } = await dispatch(askMatch({ matchId, question })).unwrap(); // the slice adds the question and its answer
             setCurrent(null);
+            if (byVoice && shown.current && answered?.answer) voice.speak(answered.answer);
         } catch (problem) {
-            setCurrent({ question, problem });
+            // The thunk rejects with a sentence (a string); anything else is an Error.
+            setCurrent({ question, problem: typeof problem === "string" ? problem : problem?.message ?? "Something went wrong." });
             setText(question); // so he can send it again without typing
         }
     };
@@ -101,6 +125,7 @@ export default function AskMatch({ matchId, isOpen = false }) {
                             ))}
                         </div>
                     )}
+                    <p role="alert" className={styles.voiceProblem}>{voice.problem}</p>
                     <form
                         className={styles.form}
                         onSubmit={(event) => {
@@ -112,14 +137,16 @@ export default function AskMatch({ matchId, isOpen = false }) {
                             ref={input}
                             type="text"
                             aria-label="Your question"
-                            placeholder="Who is the top scorer?"
+                            placeholder={voice.isListening ? "Listening… speak now" : "Who is the top scorer?"}
                             autoComplete="off"
                             enterKeyHint="send"
                             maxLength={MAX_QUESTION}
-                            value={text}
+                            value={voice.isListening ? voice.heard : text}
+                            readOnly={voice.isListening}
                             onChange={(event) => setText(event.target.value)}
                         />
-                        <button type="submit" className={styles.button} disabled={!text.trim() || waiting}>Ask</button>
+                        {voice.canListen && <VoiceButton voice={voice} disabled={waiting} />}
+                        <button type="submit" className={styles.button} disabled={!text.trim() || waiting || voice.isListening}>Ask</button>
                     </form>
                 </>
             ) : (
@@ -159,6 +186,7 @@ export default function AskMatch({ matchId, isOpen = false }) {
                 ref={dialog}
                 className={styles.dialog}
                 aria-labelledby="ask-window-title"
+                onClose={close}
                 onClick={(event) => event.target === dialog.current && dialog.current.close()} // a click outside the window
             >
                 <div className={styles.window}>
@@ -170,6 +198,30 @@ export default function AskMatch({ matchId, isOpen = false }) {
                 </div>
             </dialog>
         </section>
+    );
+}
+
+// One button with three jobs: start the microphone, finish the question, or stop reading the answer.
+function VoiceButton({ voice, disabled }) {
+    const { isListening, isSpeaking, listen, finish, stopSpeaking } = voice;
+    const label = isListening ? "Finish speaking" : isSpeaking ? "Stop reading the answer" : "Ask by voice";
+    const onClick = isListening ? finish : isSpeaking ? stopSpeaking : listen;
+
+    return (
+        <button
+            type="button"
+            className={`${styles.voice} ${isListening ? styles.listening : ""}`}
+            aria-label={label}
+            title={label}
+            disabled={disabled}
+            onClick={onClick}
+        >
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+                {isListening || isSpeaking
+                    ? <rect x="7" y="7" width="10" height="10" rx="1.5" fill="currentColor" />
+                    : <><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" /></>}
+            </svg>
+        </button>
     );
 }
 

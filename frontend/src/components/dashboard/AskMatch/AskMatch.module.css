@@ -125,6 +125,36 @@
 .form input::placeholder { color: var(--muted, #9ca3af); opacity: 1; }
 .form > a { flex: 1; }
 
+/* ---------------------------------------------------------- voice */
+
+.voice {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid #667085;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--amber, #f59e0b);
+    cursor: pointer;
+}
+.voice svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.voice:hover { border-color: var(--amber, #f59e0b); }
+.voice:disabled { color: #667085; cursor: default; }
+
+.listening,
+.listening:hover { border-color: #e11d48; background: #e11d48; color: #fff; animation: listening 1.4s ease-out infinite; }
+@keyframes listening {
+    from { box-shadow: 0 0 0 0 rgb(225 29 72 / 0.6); }
+    to { box-shadow: 0 0 0 12px rgb(225 29 72 / 0); }
+}
+@media (prefers-reduced-motion: reduce) { .listening { animation: none; } }
+
+.voiceProblem { margin: 0; padding: 0 14px 10px; color: #fb7185; font-size: 14px; line-height: 1.5; }
+.voiceProblem:empty { padding: 0; } /* always there, so screen readers announce a new message */
+
 .dialog :focus-visible,
 .tab :focus-visible,
 .button:focus-visible { outline: 2px solid var(--cyan, #22d3ee); outline-offset: 2px; }

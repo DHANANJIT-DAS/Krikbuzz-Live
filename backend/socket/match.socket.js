@@ -185,6 +185,10 @@ export function startMatchSocket(server) {
         broadcast(matchId, "chat", null, JSON.stringify(message));
     });
 
+    eventHandler.on("chatRemoved", (matchId, _id) => {
+        broadcast(matchId, "chat", null, JSON.stringify({ type: "chatRemoved", _id }));
+    });
+
     eventHandler.on("leaderboard", (matchId, message) => {
         broadcast(matchId, "leaderboard", null, JSON.stringify(message));
     });

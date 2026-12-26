@@ -54,7 +54,7 @@ const  useSocketHook = (matchId, ready) => {
             };
             
             send(matchMessagesReceived, "ball", "scorecard", "commentary");
-            send(chatMessagesReceived, "chat");
+            send(chatMessagesReceived, "chat", "chatRemoved");
             send(leaderboardsReceived, "leaderboard");
         }
 
@@ -100,6 +100,7 @@ const  useSocketHook = (matchId, ready) => {
         function connectNow() {
             attempt = 0;
             drop();
+            setConnection("reconnecting");
             connect();
         }
 

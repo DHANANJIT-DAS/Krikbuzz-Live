@@ -93,7 +93,7 @@ export default function Dashboard() {
     const entry = useSelector((state) => selectMatchEntry(state, matchId));
     const user = useSelector(selectCurrentUser);
     const userId = user?._id ?? user?.id ?? null;
-    const match = entry?.match ?? null;
+    const matchScore = entry?.matchScore ?? null;
     const { picks, board } = useSelector((state) => selectPredictions(state, matchId));
     useSocketHook(matchId, entry?.status === "ready");
 
@@ -105,10 +105,10 @@ export default function Dashboard() {
     const [section, setSection] = useState("live");
 
     useEffect(() => {
-        document.title = match
-            ? `${match.batting.id} ${match.score.runs}/${match.score.wickets} (${match.score.overs}) | Krikbuzz Live`
+        document.title = matchScore
+            ? `${matchScore.batting.id} ${matchScore.score.runs}/${matchScore.score.wickets} (${matchScore.score.overs}) | Krikbuzz Live`
             : "Krikbuzz Live";
-    }, [match]);
+    }, [matchScore]);
 
     // Back at the top of a wide page, the first link is the right one to mark.
     useEffect(() => {
@@ -121,10 +121,10 @@ export default function Dashboard() {
 
     if (entry?.status === "notFound") return <MatchNotFound />;
     if (entry?.status === "failed") return <LoadFailed onRetry={() => dispatch(fetchMatch(matchId))} />;
-    if (!match) return <Loading />;
+    if (!matchScore) return <Loading />;
 
-    const rows = board?.cycle === match.cycle ? board.rows : []; // [] at the start of a new match
-    const myPicks = Object.values(picks).filter((pick) => pick.cycle === match.cycle);
+    const rows = board?.cycle === matchScore.cycle ? board.rows : []; // [] at the start of a new match
+    const myPicks = Object.values(picks).filter((pick) => pick.cycle === matchScore.cycle);
     const you = {
         rank: rows.find((row) => row.userId === userId)?.rank ?? null, // null: not in the top 50
         points: myPicks.reduce((sum, pick) => sum + (pick.points ?? 0), 0),
@@ -170,17 +170,17 @@ export default function Dashboard() {
                 </div>
             </div>
 
-            <Header match={match} fans={entry.fans} connection={entry.connection} user={user} you={you} />
+            <Header matchScore={matchScore} fansCount={entry.fansCount} connection={entry.connection} user={user} you={you} />
 
             <main id="main" tabIndex={-1} className={styles.main}>
                 <div className={styles.left}>
-                    <ScorePanel match={match} balls={entry.balls} />
+                    <ScorePanel matchScore={matchScore} balls={entry.balls} />
                     <CommentaryPanel balls={entry.balls} />
                     <PredictPanel matchId={matchId} />
                     <Leaderboard matchId={matchId} />
                 </div>
                 <div className={styles.right}>
-                    <FanRoom matchId={matchId} user={user} fans={entry.fans} connection={entry.connection} />
+                    <FanRoom matchId={matchId} user={user} fansCount={entry.fansCount} connection={entry.connection} />
                     <AskMatch matchId={matchId} isOpen={section === "ask"} />
                 </div>
             </main>
@@ -218,12 +218,12 @@ function MatchNotFound() {
 
 // ------------------------------------------------------------------ top bar
 
-function Header({ match, fans, connection, user, you }) {
-    const { batting, bowling, score, status } = match;
+function Header({ matchScore, fansCount, connection, user, you }) {
+    const { batting, bowling, score, status } = matchScore;
     const finished = status === "completed";
     const situation = score.target
         ? `Need ${score.runsNeeded} off ${score.ballsLeft}`
-        : `${match.toss.winner} chose to ${match.toss.decision}`;
+        : `${matchScore.toss.winner} chose to ${matchScore.toss.decision}`;
 
     return (
         <header className={styles.header}>
@@ -241,11 +241,11 @@ function Header({ match, fans, connection, user, you }) {
             </div>
 
             <p className={styles.situation}>
-                {finished ? match.result.text : `${ordinal(match.innings)} innings · ${situation}`}
+                {finished ? matchScore.result.text : `${ordinal(matchScore.innings)} innings · ${situation}`}
             </p>
 
             <dl className={styles.headerStats}>
-                <div><dt>Watching</dt><dd>{fans === null ? "–" : fans.toLocaleString("en-IN")}</dd></div>
+                <div><dt>Watching</dt><dd>{fansCount == null ? "–" : fansCount.toLocaleString("en-IN")}</dd></div>
                 {you.hasPlayed && <div><dt>Points</dt><dd className={styles.amber}>{you.points}</dd></div>}
             </dl>
         </header>
@@ -320,12 +320,12 @@ function AccountMenu({ user }) {
 
 // ------------------------------------------------------------------ score
 
-function ScorePanel({ match, balls }) {
-    const { score, partnership, batters, bowler } = match;
+function ScorePanel({ matchScore, balls }) {
+    const { score, partnership, batters, bowler } = matchScore;
     const latest = balls[0];
     // The over in progress: every ball with the same innings and over as the latest one.
     // When a new innings is about to start, the latest ball belongs to the old one, so it is empty.
-    const current = latest?.innings === match.innings && latest.cycle === match.cycle;
+    const current = latest?.innings === matchScore.innings && latest.cycle === matchScore.cycle;
     const over = current ? balls.filter((b) => b.innings === latest.innings && b.over === latest.over).reverse() : [];
     const overRuns = over.reduce((sum, ball) => sum + ball.runs.total, 0);
     const legalLeft = Math.max(0, 6 - over.filter((ball) => ball.delivery === "legal").length);
@@ -460,9 +460,14 @@ function SignInLink({ className, children }) {
 
 const CHAT_MAX_LENGTH = 300; // the same as in the ChatMessage model
 
-function FanRoom({ matchId, user, fans, connection }) {
+function FanRoom({ matchId, user, fansCount, connection }) {
     const dispatch = useDispatch();
     const chat = useSelector((state) => selectChat(state, matchId));
+    const log = useRef(null);
+
+    // The box is upside down (column-reverse), so scrollTop 0 is the newest message.
+    // Once there, it stays there while the new message is added.
+    const showNewest = () => log.current?.scrollTo({ top: 0 });
 
     // Load the messages when the socket is live, and again after every lost connection. New
     // messages already arrive over the socket by then, so none is missed in between.
@@ -474,18 +479,18 @@ function FanRoom({ matchId, user, fans, connection }) {
         <section id="chat" tabIndex={-1} aria-labelledby="chat-title" className={cx("panel", "room")} data-show="chat">
             <div className={styles.panelHead}>
                 <h2 id="chat-title" className={styles.panelTitle}>Fan room</h2>
-                {fans !== null && <p className={cx("panelMeta", "green")}>{fans} online</p>}
+                {fansCount != null && <p className={cx("panelMeta", "green")}>{fansCount} online</p>}
             </div>
 
             {/* In the CSS this box is turned upside down (column-reverse), so it opens at the newest
                 message and stays there, but does not jump while a fan reads older ones. */}
-            <div className={styles.messages} role="log" aria-label="Messages" tabIndex={0}>
+            <div ref={log} className={styles.messages} role="log" aria-label="Messages" tabIndex={0}>
                 <ChatMessages chat={chat} userId={user?._id ?? user?.id} onRetry={() => dispatch(fetchChat(matchId))} />
             </div>
 
             {/* Everybody can read the chat. Only fans with an account can write. */}
             {user
-                ? <ChatForm matchId={matchId} />
+                ? <ChatForm matchId={matchId} onSend={showNewest} />
                 : <p className={styles.send}><SignInLink className="chatSignIn">Sign in to chat</SignInLink></p>}
         </section>
     );
@@ -496,7 +501,7 @@ function ChatMessages({ chat, userId, onRetry }) {
         return (
             <ul className={styles.messageList}>
                 {chat.messages.map((message) => (
-                    <li key={message.id}>
+                    <li key={message._id}>
                         <span className={cx("sender", message.userId === userId ? "green" : "cyan")}>{message.name}:</span>{" "}
                         {message.text}
                     </li>
@@ -515,7 +520,7 @@ function ChatMessages({ chat, userId, onRetry }) {
     return <p className={styles.chatNote}>Loading messages…</p>;
 }
 
-function ChatForm({ matchId }) {
+function ChatForm({ matchId, onSend }) {
     const dispatch = useDispatch();
     const [text, setText] = useState("");
     const [sending, setSending] = useState(false);
@@ -527,11 +532,15 @@ function ChatForm({ matchId }) {
         if (sending || !text.trim()) return;
         setSending(true);
         setProblem(null);
+        onSend(); // the fan sees his message come in, even if he had scrolled up to older ones
         try {
             await dispatch(sendChatMessage({ matchId, text })).unwrap();
             setText("");
-        } catch (message) {
-            setProblem(message); // the text stays in the box, so the fan can change it or send it again
+            onSend();
+        } catch (problem) {
+            // The thunk rejects with a sentence (a string); anything else is an Error.
+            // The text stays in the box, so the fan can change it or send it again.
+            setProblem(typeof problem === "string" ? problem : problem?.message ?? "Message not sent.");
         }
         setSending(false);
         input.current?.focus(); // after a click on the button too, so a phone keeps its keyboard open

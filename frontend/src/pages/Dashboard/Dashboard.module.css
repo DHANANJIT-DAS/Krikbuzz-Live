@@ -1222,3 +1222,8 @@
 @media (prefers-reduced-motion: reduce) {
     .winBar span { transition: none; }
 }
+
+
+
+.sending { opacity: 0.6; }
+.removed { color: var(--muted); }
