@@ -11,11 +11,12 @@ import { AuthLayout, Field, FormAlert, PasswordField, SubmitButton, authStyles }
 const schema = yup.object({
 
     name: yup.string().trim().required("Enter your name."),
-    email: yup.string().trim().required("Enter your email.").email("Enter a valid email."),
+    email: yup.string().trim().lowercase().required("Enter your email.").email("Enter a valid email."),
     password: yup.string()
-        .min(8,"At least 8 character")
+        .min(8,"At least 8 characters")
         .matches(/[A-Z]/, "Include one uppercase letter")
         .matches(/[0-9]/,"Include one number")
+        .matches(/[^a-zA-Z0-9]/, "Include one symbol")
         .required("Password is required"),
 
 });
@@ -78,7 +79,7 @@ export default function SignUp() {
                     label="Password"
                     autoComplete="new-password"
                     placeholder="Choose a password"
-                    hint="At least 8 characters."
+                    hint="At least 8 characters, with an uppercase letter, a number and a symbol."
                     error={errors.password}
                     {...register("password")}
                 />

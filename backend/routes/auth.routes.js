@@ -1,4 +1,4 @@
-import Router from "express";
+import { Router } from "express";
 import { signUpUser, logInUser, logOutUser, refreshUser } from "../controllers/auth.controller.js";
 
 const safe = (controller) => (req, res, next) => controller(req, res).catch(next);

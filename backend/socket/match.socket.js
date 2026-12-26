@@ -107,7 +107,7 @@ export function startMatchSocket(server) {
         if (catchUpFromMemory(socket, since)) return;
         let last = since ?? 0;
         if (since !== null) {
-            for (const ball of await Ball.since(socket.matchId, since)) {
+            for (const ball of await Ball.since(socket.matchId, since, REMEMBERED_BALLS)) {
                 if (socket.readyState !== socket.OPEN) return;
                 await sendAndWait(socket, JSON.stringify(ball));
                 last = ball.seq;

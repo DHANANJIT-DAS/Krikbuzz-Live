@@ -1,4 +1,4 @@
-import { Routes, Route } from "react-router-dom";
+import { Navigate, Routes, Route } from "react-router-dom";
 
 
 import Landing from "@/pages/Landing/Landing";
@@ -14,6 +14,8 @@ export default function App () {
             <Route path = "/signup" element = {<SignUp/>} />
             <Route path = "/login" element = {<LogIn/>} />
             <Route path = "/dashboard" element = {<Dashboard/>} />
+            <Route path = "/match/:matchId" element = {<Dashboard/>} />
+            <Route path = "*" element = {<Navigate to = "/" replace />} />
         </Routes>
     );
 }

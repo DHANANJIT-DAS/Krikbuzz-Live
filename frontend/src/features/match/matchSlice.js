@@ -68,7 +68,7 @@ const matchSlice = createSlice({
         builder
         .addCase(fetchMatch.pending, (state, { meta }) => {
             const entry = (state.matchById[meta.arg] ??= newEntry());
-            if (!entry.match) entry.status = "loading"; 
+            if (!entry.matchScore) entry.status = "loading"; 
             entry.error = null;
         })
         .addCase(fetchMatch.fulfilled, (state, { payload, meta }) => {
@@ -79,7 +79,7 @@ const matchSlice = createSlice({
         })
         .addCase(fetchMatch.rejected, (state, { payload, meta }) => {
             const entry = state.matchById[meta.arg];
-            if (entry.match) return;
+            if (entry.matchScore) return;
             entry.status = payload?.notFound ? "notFound" : "failed";
             entry.error = payload?.message ?? "Could not load the match";
         });

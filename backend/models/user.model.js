@@ -16,6 +16,7 @@ const UserSchema = new mongoose.Schema({
         required: [true, "Email is required."],
         unique: true,
         trim: true,
+        lowercase: true,
     },
     passwordHash : {
         type: String,
@@ -31,7 +32,12 @@ const UserSchema = new mongoose.Schema({
         required: true,
     }
 
-}, {timestamps: true});
+}, {
+    timestamps: true,
+    toJSON: {
+        transform: (doc, { passwordHash, refreshToken, __v, ...user }) => user,
+    },
+});
 
 
 

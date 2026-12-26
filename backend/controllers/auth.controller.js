@@ -30,6 +30,7 @@ function isStrongPassword(pw) {
 const cookieOptions = {
     httpOnly: true, 
     secure : true,
+    sameSite: "none",
     maxAge: 30 * 24 * 60 * 60 * 1000,
 }
 
@@ -37,7 +38,7 @@ const cookieOptions = {
 const signUpUser = async function (req, res) {
 
     const name = sanitise(req.body?.name);
-    const email = sanitise(req.body?.email);
+    const email = sanitise(req.body?.email).toLowerCase();
     const password = req.body?.password;
 
     const errors = [];
@@ -45,7 +46,7 @@ const signUpUser = async function (req, res) {
         errors.push("A name is required");
     if (!email || !isValidEmail(email)) 
         errors.push("A valid email address is required.");
-    if (!password || !isStrongPassword(password)) 
+    if (typeof password !== "string" || !isStrongPassword(password)) 
         errors.push("Password must be 8+ chars with uppercase, a number, and a symbol.");
 
     if (errors.length > 0) {
@@ -92,6 +93,13 @@ const signUpUser = async function (req, res) {
 
     } catch (error) {
 
+        if (error.code === 11000) { // two sign ups with the same email at the same moment
+            return res.status(409).json({
+                success: false,
+                message: "An account with this email already exists.",
+            });
+        }
+
         console.error("[Auth] Register error:", error);
         return res.status(500).json({ 
             success: false, 
@@ -105,12 +113,12 @@ const signUpUser = async function (req, res) {
 
 const logInUser = async function (req, res) {
 
-    const email = sanitise(req.body?.email);
+    const email = sanitise(req.body?.email).toLowerCase();
     const password = req.body?.password;
 
     const errors = [];
     if (!email) errors.push("A email address is required.");
-    if (!password) errors.push("A password is required.");
+    if (!password || typeof password !== "string") errors.push("A password is required.");
 
     if (errors.length > 0) {
         return res.status(400).json({
@@ -211,7 +219,7 @@ const refreshUser = async function (req, res) {
     try{
 
         const decodedUserInfo = jwt.verify(refreshToken, process.env.REFRESH_TOKEN_SECRET);
-        const user = await User.findById(decodedUserInfo._id).select("-password"); 
+        const user = await User.findById(decodedUserInfo._id).select("-passwordHash"); 
 
         if (!user || !user.refreshToken) {
             return res.status(401).clearCookie("refreshToken", cookieOptions).json({

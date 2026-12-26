@@ -41,7 +41,7 @@ export async function startMatch({ matchId, teamCodes, toss }) {
     const teams = await loadTeams(Team, teamCodes);
     if (teams[0].id === teams[1].id) throw problem(400, "A team cannot play against itself");
 
-    const saved = await MatchState.findById(matchId).lean();
+    const saved = await MatchState.findOne({ matchId }).lean();
     if (saved?.state.status === "completed") throw problem(409, `Match "${matchId}" has already finished`);
     if (saved && !saved.state.teams.every((team, i) => team.id === teams[i].id)) {
         throw problem(409, `Match "${matchId}" already exists with other teams`);
@@ -79,6 +79,7 @@ async function play(matchId, options) {
         for (const event of ["ball", "over", "innings", "match", "saveFailed"]) {
             simulator.on(event, (data) => eventHandler.emit(event, matchId, data, simulator.state));
         }
+        simulator.on("saveFailed", ({ seq, error }) => console.error(`Ball ${seq} of "${matchId}" was not saved, trying again:`, error.message));
         if (options.playOnce) simulator.on("match", () => running.delete(matchId));
     }
     try {

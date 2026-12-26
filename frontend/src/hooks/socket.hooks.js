@@ -106,7 +106,7 @@ const  useSocketHook = (matchId, ready) => {
 
         const watch = setInterval(() => {
             const silent = Date.now() - lastMessageAt > SILENCE_MS;
-            if (socket && silent && entry().match.status === "live") reconnect();
+            if (socket && silent && entry().matchScore?.status === "live") reconnect();
         }, 3000);
 
         window.addEventListener("online", connectNow);

@@ -5,8 +5,8 @@ export const MAX_OVERS_PER_BOWLER = 4;
 
 
 export const phaseOf = (legalBalls) => {
-    if (legalBalls <= 36) return "powerplay";
-    else if (legalBalls <= 90) return "middle";
+    if (legalBalls < 36) return "powerplay";
+    else if (legalBalls < 90) return "middle";
     else return "death";
 }
 

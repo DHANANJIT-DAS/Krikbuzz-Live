@@ -1,5 +1,7 @@
 import mongoose from "mongoose";
 
+const MAX_LENGTH = 300;
+
 const MessageSchema = new mongoose.Schema({
     matchId: { 
         type: String, 
@@ -15,7 +17,9 @@ const MessageSchema = new mongoose.Schema({
     },
     text: {
         type: String,
-        required: true,
+        required: [true, "Please write a message."],
+        trim: true,
+        maxlength: [MAX_LENGTH, `A message can have at most ${MAX_LENGTH} letters.`],
     },
     removed: {
         type: Boolean,

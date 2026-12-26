@@ -1,5 +1,4 @@
-import dotenv from "dotenv";
-dotenv.config();
+import "dotenv/config";
 import express from "express";
 import { createServer } from "http";
 import cors from "cors";
@@ -16,11 +15,6 @@ const app = express();
 const httpServer = createServer(app);
 startMatchSocket(httpServer);
 
-app.use(express.json());
-app.use(express.urlencoded({
-    extended: true,
-}));
-app.use(cookieParser());
 app.use(
     cors({
         origin: process.env.CLIENT_ORIGIN,
@@ -29,6 +23,11 @@ app.use(
         allowedHeaders: ["Content-Type", "Authorization"],
     })
 );
+app.use(express.json());
+app.use(express.urlencoded({
+    extended: true,
+}));
+app.use(cookieParser());
 
 
 app.get("/api/health", (req, res) => {
@@ -39,6 +38,16 @@ app.get("/api/health", (req, res) => {
 
 app.use("/api/auth", authRoutes);
 app.use("/api/matches", verifyAuth, MatchRoutes);
+
+app.use((error, req, res, next) => {
+    if (res.headersSent) return next(error);
+    const status = error.status ?? 500;
+    if (status >= 500) console.error("[App] Unhandled error:", error);
+    return res.status(status).json({
+        success: false,
+        message: status >= 500 ? "Something went wrong. Please try again." : "The request is not valid.",
+    });
+});
 
 
 

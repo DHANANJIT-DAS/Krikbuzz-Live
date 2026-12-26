@@ -1,4 +1,4 @@
-import Router from "express";
+import { Router } from "express";
 import { getBalls, getMatch, listMatches, simulateMatch } from "../controllers/match.controller.js";
 import verifyAdmin from "../middlewares/verifyAdmin.middleware.js";
 import { getChat, postChat } from "../controllers/chat.controller.js";

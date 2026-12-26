@@ -26,7 +26,8 @@ let failedQueue = [];
 
 const processQueue = (error, accessToken = null) => {
     failedQueue.forEach ((prom) => {
-        error ? prom.reject(error): prom.resolve(accessToken);
+        if (error) prom.reject(error);
+        else prom.resolve(accessToken);
     });
     failedQueue = [];
 }
@@ -66,7 +67,7 @@ apiClient.interceptors.response.use(
         const result = await store.dispatch(refreshUser());
 
         if (refreshUser.fulfilled.match(result)) {
-            const accessToken = result.payload.accessToken;
+            const accessToken = result.payload.token;
             processQueue(null, accessToken);
             isRefreshing = false;
             originalRequest.headers.Authorization = `Bearer ${accessToken}`;
