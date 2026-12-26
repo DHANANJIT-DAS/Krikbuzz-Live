@@ -1,5 +1,7 @@
 {
     "rewrites": [
+        { "source": "/api/:path*", "destination": "https://krikbuzz-live-dd.duckdns.org/api/:path*" },
+        { "source": "/ws", "destination": "https://krikbuzz-live-dd.duckdns.org/ws" },
         { "source": "/(.*)", "destination": "/index.html" }
     ]
 }
