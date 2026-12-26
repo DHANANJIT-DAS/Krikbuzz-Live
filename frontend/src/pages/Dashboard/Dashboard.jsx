@@ -9,11 +9,14 @@ import { selectMatchEntry } from "@/features/match/matchSlice";
 import { fetchMatch } from "@/features/match/matchThunks";
 import useSocketHook from "@/hooks/socket.hooks.js";
 
+import { selectPredictions } from "@/features/prediction/predictionSlice.js";
+
+import AskMatch from "@/components/dashboard/AskMatch/AskMatch.jsx";
 import Leaderboard from "@/components/dashboard/Leaderboard/Leaderboard.jsx";
 import PredictPanel from "@/components/dashboard/PredictPanel/PredictPanel.jsx";
-import AskMatch from "@/components/dashboard/AskMatch/AskMatch.jsx";
-import Logo from "@/components/Logo";
+import Logo from "@/components/Logo.jsx";
 import styles from "./Dashboard.module.css";
+
 
 const cx = (...names) => names.map((name) => name && styles[name]).filter(Boolean).join(" ");
 
@@ -25,16 +28,6 @@ const oversOf = (legalBalls) => `${Math.floor(legalBalls / 6)}.${legalBalls % 6}
 const strikeRate = ({ runs, balls }) => (balls ? ((runs / balls) * 100).toFixed(1) : "0.0");
 const ordinal = (n) => (n === 1 ? "1st" : "2nd");
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
-
-// The three buckets of the brief, in order. `middle` is where the slider jumps to.
-const BUCKETS = [
-    { id: "0-5", label: "0–5", middle: 3, tone: "toneGrey" },
-    { id: "6-10", label: "6–10", middle: 8, tone: "toneCyan" },
-    { id: "11+", label: "11+", middle: 13, tone: "toneAmber" },
-];
-const SLIDER_MAX = 20;
-const bucketIndex = (runs) => (runs <= 5 ? 0 : runs <= 10 ? 1 : 2);
-const POINTS_BY_DISTANCE = [10, 3, 0]; // right bucket, the one next to it, the far one
 
 // "Boult to Dhoni". When both have the same last name it uses the full names, so it never says "Rana to Rana".
 function whoToWhom({ bowler, striker }) {
@@ -75,30 +68,33 @@ const ICONS = {
     predict: <path d="M13 3 5.5 13.5H11L10 21l8-11h-5.5z" />,
     board: <path d="M4 20v-8h5v8M9 20V5h6v15M15 20v-6h5v6zM3 20h18" />,
     chat: <><path d="M3.5 4.5h12v8.5H7l-3.5 3z" /><path d="M18.5 9h2v11l-3-2.5H9V16" /></>,
+    ask: <><rect x="5" y="8" width="14" height="11" rx="2" /><path d="M12 8V4.5M9 12.5h.01M15 12.5h.01M9.5 16h5M2.5 12v3M21.5 12v3" /></>,
     mic: <><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" /></>,
-    robot: <><rect x="5" y="8" width="14" height="11" rx="2" /><path d="M12 8V4.5M9 12.5h.01M15 12.5h.01M9.5 16h5M2.5 12v3M21.5 12v3" /></>,
     send: <path d="M5 4.5 20 12 5 19.5l2.5-7.5zM7.5 12H20" />,
 };
 
 // ------------------------------------------------------------------ the page
 
+// Phone: Live, Predict (with the leaderboard), Chat, Ask. Wide screen: Live, Predict, Board, Chat.
 const SECTIONS = [
     { id: "live", label: "Live" },
     { id: "predict", label: "Predict" },
-    { id: "board", label: "Board" },
+    { id: "board", label: "Board", only: "navWide" },
     { id: "chat", label: "Chat" },
+    { id: "ask", label: "Ask", only: "navPhone" },
 ];
 
 // 1. fetchMatch loads the scorecard and the latest balls over HTTP.
-// 2. useMatchSocket keeps them live, and fetches missed balls after a lost connection.
+// 2. useSocketHook keeps them live, and fetches missed balls after a lost connection.
 // 3. Both write to the Redux store, and this page only reads from it.
 export default function Dashboard() {
-
     const { matchId = "demo" } = useParams();
     const dispatch = useDispatch();
     const entry = useSelector((state) => selectMatchEntry(state, matchId));
     const user = useSelector(selectCurrentUser);
-    const match = entry?.matchScore ?? null;
+    const userId = user?._id ?? user?.id ?? null;
+    const match = entry?.match ?? null;
+    const { picks, board } = useSelector((state) => selectPredictions(state, matchId));
     useSocketHook(matchId, entry?.status === "ready");
 
     useEffect(() => {
@@ -127,6 +123,14 @@ export default function Dashboard() {
     if (entry?.status === "failed") return <LoadFailed onRetry={() => dispatch(fetchMatch(matchId))} />;
     if (!match) return <Loading />;
 
+    const rows = board?.cycle === match.cycle ? board.rows : []; // [] at the start of a new match
+    const myPicks = Object.values(picks).filter((pick) => pick.cycle === match.cycle);
+    const you = {
+        rank: rows.find((row) => row.userId === userId)?.rank ?? null, // null: not in the top 50
+        points: myPicks.reduce((sum, pick) => sum + (pick.points ?? 0), 0),
+        hasPlayed: myPicks.some((pick) => pick.points !== null),
+    };
+
     function goTo(id) {
         setSection(id);
         if (window.matchMedia(SHORT_SCREEN).matches) {
@@ -146,12 +150,12 @@ export default function Dashboard() {
             <div className={styles.rail}>
                 <Link to="/" className={styles.logo} aria-label="Krikbuzz Live, home"><Logo size={44} /></Link>
                 <nav aria-label="Match sections" className={styles.nav}>
-                    {SECTIONS.map(({ id, label }) => (
+                    {SECTIONS.map(({ id, label, only }) => (
                         <button
                             key={id}
                             type="button"
                             title={label}
-                            className={cx("navButton", section === id && "navOn")}
+                            className={cx("navButton", section === id && "navOn", only)}
                             aria-current={section === id ? "true" : undefined}
                             onClick={() => goTo(id)}
                         >
@@ -161,22 +165,23 @@ export default function Dashboard() {
                     ))}
                 </nav>
                 <div className={styles.railFoot}>
+                    {you.rank && <span className={styles.railRank} title="Your rank">#{you.rank}</span>}
                     <AccountMenu user={user} />
                 </div>
             </div>
 
-            <Header match={match} fans={entry.fansCount} connection={entry.connection} user={user} />
+            <Header match={match} fans={entry.fans} connection={entry.connection} user={user} you={you} />
 
             <main id="main" tabIndex={-1} className={styles.main}>
                 <div className={styles.left}>
                     <ScorePanel match={match} balls={entry.balls} />
                     <CommentaryPanel balls={entry.balls} />
-                    <PredictPanel matchId = {matchId} />
-                    <Leaderboard matchId = {matchId}/>
+                    <PredictPanel matchId={matchId} />
+                    <Leaderboard matchId={matchId} />
                 </div>
                 <div className={styles.right}>
-                    <FanRoom matchId={matchId} user={user} fans={entry.fansCount} connection={entry.connection} />
-                    <AskMatch matchId = {matchId} />
+                    <FanRoom matchId={matchId} user={user} fans={entry.fans} connection={entry.connection} />
+                    <AskMatch matchId={matchId} isOpen={section === "ask"} />
                 </div>
             </main>
         </div>
@@ -213,7 +218,7 @@ function MatchNotFound() {
 
 // ------------------------------------------------------------------ top bar
 
-function Header({ match, fans, connection, user }) {
+function Header({ match, fans, connection, user, you }) {
     const { batting, bowling, score, status } = match;
     const finished = status === "completed";
     const situation = score.target
@@ -241,6 +246,7 @@ function Header({ match, fans, connection, user }) {
 
             <dl className={styles.headerStats}>
                 <div><dt>Watching</dt><dd>{fans === null ? "–" : fans.toLocaleString("en-IN")}</dd></div>
+                {you.hasPlayed && <div><dt>Points</dt><dd className={styles.amber}>{you.points}</dd></div>}
             </dl>
         </header>
     );
@@ -424,13 +430,6 @@ function CommentaryPanel({ balls }) {
                                         <strong>{headline(ball)}</strong> {ball.wicket?.howOut}
                                     </>
                                 )}
-                                {ball.score && (
-                                    <span className={styles.feedScore}>
-                                        {ball.score.runs}/{ball.score.wickets}
-                                        <span className={styles.srOnly}> after this ball</span>
-                                    </span>
-                                )}{" "}
-                                {ball.commentary?.text ?? ball.wicket?.howOut}
                                 {ball.overSummary?.complete && (
                                     <span className={styles.overEnd}>
                                         {" "}End of over {ball.overSummary.over} · {plural(ball.overSummary.runs, "run")}
@@ -451,86 +450,10 @@ function CommentaryPanel({ balls }) {
     );
 }
 
-// ------------------------------------------------------------------ predictions
-
-// The over number and the countdown are live. Picks cannot be saved yet, so the lock button is off.
-// The brief allows one pick per fan per over, from three buckets: 10 points for the right
-// one and 3 for the one next to it. The slider and the cards choose the same thing.
-// function PredictPanel({ match }) {
-//     const { openOver } = match;
-//     const [runs, setRuns] = useState(8);
-//     const chosen = bucketIndex(runs);
-//     const finished = match.status === "completed";
-//     let locksIn = `Locks in ${plural(openOver.ballsLeft, "ball")}`;
-//     if (openOver.ballsLeft === 0) locksIn = "Locks on the next ball";
-//     if (openOver.ballsLeft === null) locksIn = "Next innings";
-//     if (finished) locksIn = "Match finished";
-
-//     return (
-//         <section id="predict" tabIndex={-1} aria-labelledby="predict-title" className={cx("panel", "predict")} data-show="predict">
-//             <div className={styles.predictHead}>
-//                 <h2 id="predict-title" className={styles.panelTitle}>
-//                     <span className={styles.amber}><Icon name="predict" /></span> {finished ? "Prediction console" : `Over ${openOver.over} prediction console`}
-//                 </h2>
-//                 <p className={styles.locksIn}>{locksIn}</p>
-//             </div>
-
-//             <form onSubmit={(event) => event.preventDefault()}>
-//                 <fieldset className={styles.buckets}>
-//                     <legend className={styles.srOnly}>Runs in over {openOver.over}</legend>
-//                     {BUCKETS.map((bucket, index) => {
-//                         const points = POINTS_BY_DISTANCE[Math.abs(index - chosen)];
-//                         return (
-//                             <label key={bucket.id} className={cx("bucket", bucket.tone, index === chosen && "bucketOn")}>
-//                                 <input
-//                                     type="radio"
-//                                     name="bucket"
-//                                     className={styles.srOnly}
-//                                     checked={index === chosen}
-//                                     onChange={() => setRuns(bucket.middle)}
-//                                 />
-//                                 <span className={styles.bucketTop}>
-//                                     <strong>{bucket.label} runs</strong>
-//                                 </span>
-//                                 <span className={styles.bucketPoints}>{points ? `+${points}` : "0"} pts</span>
-//                             </label>
-//                         );
-//                     })}
-//                 </fieldset>
-//                 <p className={styles.hint}>Predictions open soon. You will win 10 points for the right bucket and 3 for the one next to it.</p>
-
-//                 <div className={styles.lockRow}>
-//                     <label className={styles.slider}>
-//                         <span>Your call:</span>
-//                         <input
-//                             type="range"
-//                             min="0"
-//                             max={SLIDER_MAX}
-//                             value={runs}
-//                             aria-valuetext={`${plural(runs, "run")}, bucket ${BUCKETS[chosen].label}`}
-//                             style={{ "--fill": `${(runs / SLIDER_MAX) * 100}%` }}
-//                             onChange={(event) => setRuns(Number(event.target.value))}
-//                         />
-//                         <output>{plural(runs, "run")}</output>
-//                     </label>
-//                     <button type="submit" className={styles.primaryButton} disabled>Lock prediction</button>
-//                 </div>
-//             </form>
-//         </section>
-//     );
-// }
-
-// ------------------------------------------------------------------ leaderboard
-
-function LeaderboardPanel() {
-    return (
-        <section id="board" tabIndex={-1} aria-labelledby="board-title" className={styles.panel} data-show="board">
-            <div className={styles.panelHead}>
-                <h2 id="board-title" className={styles.panelTitle}>Match leaderboard</h2>
-            </div>
-            <p className={styles.empty}>No points yet. The leaderboard opens with the predictions.</p>
-        </section>
-    );
+// Signing in brings the fan back to this match.
+function SignInLink({ className, children }) {
+    const location = useLocation();
+    return <Link to="/login" state={{ from: location }} className={styles[className]}>{children}</Link>;
 }
 
 // ------------------------------------------------------------------ fan room
@@ -560,7 +483,10 @@ function FanRoom({ matchId, user, fans, connection }) {
                 <ChatMessages chat={chat} userId={user?._id ?? user?.id} onRetry={() => dispatch(fetchChat(matchId))} />
             </div>
 
-            {user ? <ChatForm matchId={matchId} /> : <SignInToChat />}
+            {/* Everybody can read the chat. Only fans with an account can write. */}
+            {user
+                ? <ChatForm matchId={matchId} />
+                : <p className={styles.send}><SignInLink className="chatSignIn">Sign in to chat</SignInLink></p>}
         </section>
     );
 }
@@ -632,15 +558,5 @@ function ChatForm({ matchId }) {
             />
             <button type="submit" className={styles.sendButton} aria-label="Send" disabled={sending}><Icon name="send" size={18} /></button>
         </form>
-    );
-}
-
-// Everybody can read the chat. Only fans with an account can write.
-function SignInToChat() {
-    const location = useLocation();
-    return (
-        <p className={styles.send}>
-            <Link to="/login" state={{ from: location }} className={styles.chatSignIn}>Sign in to chat</Link>
-        </p>
     );
 }

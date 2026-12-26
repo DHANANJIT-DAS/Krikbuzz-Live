@@ -68,7 +68,22 @@
 .dialog::backdrop { background: rgb(0 0 0 / 0.6); }
 
 .window { display: flex; flex-direction: column; height: 100%; }
-.head { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 8px 20px; border-bottom: 1px solid var(--line, #272d3a); }
+.head { display: flex; align-items: center; justify-content: space-between; min-height: 60px; padding: 8px 8px 8px 20px; border-bottom: 1px solid var(--line, #272d3a); }
+
+/* On a phone it is a tab that fills the screen above the bottom buttons. */
+.tab {
+    flex: 1;
+    align-self: stretch;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    border: 1px solid var(--line, #272d3a);
+    border-radius: 4px;
+    background: var(--panel, #12151b);
+    color: var(--text, #f3f5f7);
+}
+.tab .head { gap: 12px; padding: 8px 14px; }
+.tab .log { padding: 16px 14px; }
 
 .close { width: 44px; height: 44px; border: 0; border-radius: 4px; background: none; color: var(--muted, #9ca3af); font: 400 26px/1 sans-serif; cursor: pointer; }
 .close:hover { color: var(--text, #f3f5f7); }
@@ -111,8 +126,5 @@
 .form > a { flex: 1; }
 
 .dialog :focus-visible,
+.tab :focus-visible,
 .button:focus-visible { outline: 2px solid var(--cyan, #22d3ee); outline-offset: 2px; }
-
-@media (max-width: 760px) {
-    .dialog { inset: auto 0 0; width: 100%; height: min(620px, 88dvh); border-width: 1px 0 0; border-radius: 10px 10px 0 0; }
-}
