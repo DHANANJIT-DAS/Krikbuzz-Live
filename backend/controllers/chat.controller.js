@@ -114,7 +114,7 @@ async function answerInTime(promise, ms) {
 async function removeIfAbusive(check, message) {
     try {
         if (!(await check)) return;
-        await ChatMessage.deleteOne({ _id: message._id });
+        await ChatMessage.updateOne({ _id: message._id }, { $set: { removed: true } });
         eventHandler.emit("chatRemoved", message.matchId, String(message._id));
     } catch (error) {
         console.error("An abusive message was not removed:", error);

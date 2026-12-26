@@ -1226,4 +1226,4 @@
 
 
 .sending { opacity: 0.6; }
-.removed { color: var(--muted); }
+.removed { color: var(--muted); font-style: italic; }

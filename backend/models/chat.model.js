@@ -17,21 +17,26 @@ const MessageSchema = new mongoose.Schema({
         type: String,
         required: true,
     },
+    removed: {
+        type: Boolean,
+        default: false,
+    },
 
 }, {timestamps: true, toJSON: { transform: (doc, ret) => toChatMessage(ret) }});
 
 MessageSchema.index({ matchId: 1, createdAt: -1, _id: -1 });
 
 
-function toChatMessage({ _id, matchId, userId, name, text, createdAt }) {
-    return { 
-        type: "chat", 
-        _id: String(_id), 
-        matchId, 
-        userId: String(userId), 
-        name, 
-        text, 
-        at: createdAt 
+function toChatMessage({ _id, matchId, userId, name, text, removed, createdAt }) {
+    return {
+        type: "chat",
+        _id: String(_id),
+        matchId,
+        userId: String(userId),
+        name,
+        text: removed ? "" : text,
+        removed: Boolean(removed),
+        at: createdAt
     };
 }
 

@@ -16,7 +16,11 @@ const chatOf = (state, matchId) => (state.chatByMatch[matchId] ??= {
 
 
 function addMessages(chat, messages) {
-    const known = new Set(chat.messages.map((message) => message._id));
+    const known = new Map(chat.messages.map((message) => [message._id, message]));
+    for (const message of messages) {
+        const mine = known.get(message._id);
+        if (mine && message.removed) Object.assign(mine, { text: "", removed: true });
+    }
     const added = messages.filter((message) => !known.has(message._id));
     if (!added.length) return;
     chat.messages = [...chat.messages, ...added]

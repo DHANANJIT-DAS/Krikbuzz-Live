@@ -503,7 +503,9 @@ function ChatMessages({ chat, userId, onRetry }) {
                 {chat.messages.map((message) => (
                     <li key={message._id}>
                         <span className={cx("sender", message.userId === userId ? "green" : "cyan")}>{message.name}:</span>{" "}
-                        {message.text}
+                        {message.removed
+                            ? <span className={styles.removed}>This message was deleted.</span>
+                            : message.text}
                     </li>
                 ))}
             </ul>
