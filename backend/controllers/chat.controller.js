@@ -1,7 +1,10 @@
-import Ball from "../models/ball.model.js";
 import ChatMessage from "../models/chat.model.js";
 import MatchState from "../models/match.model.js";
 import { eventHandler } from "../socket/match.socket.js";
+import { isAbusive } from "../ai-moderation/moderation.js";
+
+
+const MAX_WAIT_MS = Number(process.env.CHAT_AI_WAIT_MS) || 2000;
 
 
 const getChat = async (req, res) => {
@@ -49,6 +52,8 @@ const postChat = async (req, res) => {
 
         await message.validate();
 
+        const check = isAbusive(message.text);
+
         const existMatch = await MatchState.exists({matchId});
         if (!existMatch) {
             return res.status(404).json({
@@ -57,13 +62,24 @@ const postChat = async (req, res) => {
             });
         }
 
+        const abusive = await answerInTime(check, MAX_WAIT_MS);
+        if (abusive) {
+            return res.status(422).json({ 
+                success: false,
+                message: "This message breaks the chat rules, so it was not sent.",
+            });
+        }
+
         await message.save();
         const saved = message.toJSON();
 
         eventHandler.emit("chat", matchId, saved);
+
+        if (abusive === null) removeIfAbusive(check, message);
+
         return res.status(201).json({
             success: true,
-            message,
+            message: saved,
         });
 
     } catch (error) {
@@ -83,6 +99,26 @@ const postChat = async (req, res) => {
 
     }
     
+}
+
+
+async function answerInTime(promise, ms) {
+    let timer;
+    const tooLate = new Promise((resolve) => {
+        timer = setTimeout(resolve, ms, null);
+    });
+    return Promise.race([promise, tooLate]).finally(() => clearTimeout(timer));
+}
+
+
+async function removeIfAbusive(check, message) {
+    try {
+        if (!(await check)) return;
+        await ChatMessage.deleteOne({ _id: message._id });
+        eventHandler.emit("chatRemoved", message.matchId, String(message._id));
+    } catch (error) {
+        console.error("An abusive message was not removed:", error);
+    }
 }
 
 
