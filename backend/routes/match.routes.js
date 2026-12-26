@@ -1,5 +1,6 @@
 import Router from "express";
-import { getBalls, getMatch, listMatches } from "../controllers/match.controller.js";
+import { getBalls, getMatch, listMatches, simulateMatch } from "../controllers/match.controller.js";
+import verifyAdmin from "../middlewares/verifyAdmin.middleware.js";
 import { getChat, postChat } from "../controllers/chat.controller.js";
 import { getLeaderboard, getMyPredictions, postPrediction } from "../controllers/prediction.controller.js";
 import { getMyQuestions, postAsk } from "../controllers/ask.controller.js";
@@ -15,6 +16,7 @@ const router = Router();
 router.route("/").get(safe(listMatches));
 router.route("/:id").get(safe(getMatch));
 router.route("/:id/balls").get(safe(getBalls));
+router.route("/:id/simulate").post(verifyAdmin, safe(simulateMatch));
 
 router.route("/:id/chat").get(safe(getChat));
 router.route("/:id/chat").post(chatLimit, safe(postChat));
