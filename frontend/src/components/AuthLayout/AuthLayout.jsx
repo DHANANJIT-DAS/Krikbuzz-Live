@@ -1,6 +1,3 @@
-// The parts that the login and signup pages share: the page around the form, the inputs,
-// the error box and the submit button.
-
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, Navigate, useLocation } from "react-router-dom";
@@ -19,8 +16,7 @@ export function AuthLayout ({ title, text, switchText, switchLink, switchTo, chi
         document.title = `${title} | Krikbuzz Live`;
     }, [title]);
 
-    // Login, signup and refresh share one error in the slice. Clear it when the page opens and
-    // closes, so an old login error never shows on the signup page.
+
     useEffect(() => {
         dispatch(clearError());
         return () => {
@@ -28,8 +24,6 @@ export function AuthLayout ({ title, text, switchText, switchLink, switchTo, chi
         };
     }, [dispatch]);
 
-    // After a successful login or signup, the slice sets isAuthenticated and this line sends the
-    // fan on: back to the protected page that sent them here, or to the live desk.
     if (isAuthenticated) return <Navigate to={location.state?.from?.pathname ?? DESK} replace />;
 
     return (
@@ -56,7 +50,6 @@ export function AuthLayout ({ title, text, switchText, switchLink, switchTo, chi
                     </div>
                     {children}
                     <p className={styles.switch}>
-                        {/* state keeps the page to return to, also when the fan changes form */}
                         {switchText} <Link to={switchTo} state={location.state} className={styles.link}>{switchLink}</Link>
                     </p>
                 </div>
@@ -65,7 +58,6 @@ export function AuthLayout ({ title, text, switchText, switchLink, switchTo, chi
     );
 }
 
-// One label, input and message. Everything else, like {...register("email")}, goes to the <input>.
 export function Field({ id, label, error, hint, action, children, ...input }) {
     const messageId = `${id}-message`;
     return (
@@ -111,7 +103,7 @@ export function PasswordField(props) {
     );
 }
 
-// A problem that belongs to no single input, like "Wrong email or password".
+
 export function FormAlert({ error }) {
     if (!error) return null;
     return <p role="alert" className={styles.alert}>{error.message}</p>;

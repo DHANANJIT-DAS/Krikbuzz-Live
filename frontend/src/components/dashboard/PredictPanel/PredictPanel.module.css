@@ -1,4 +1,4 @@
-/* PredictPanel and Leaderboard. The colours come from the variables of the dashboard page.
+/* The colours come from the variables of the dashboard page.
    The value after the comma is used when a variable does not exist. */
 
 .panel {
@@ -88,19 +88,6 @@
     list-style: none;
 }
 
-/* ---------------------------------------------------------- leaderboard */
-
-.table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.table th,
-.table td { padding: 11px 8px; border-top: 1px solid var(--line, #272d3a); text-align: left; }
-.table thead th { border-top: 0; color: var(--muted, #9ca3af); font: 400 12px/1.6 "Space Mono", monospace; text-transform: uppercase; }
-.table tbody th { font-weight: 600; overflow-wrap: anywhere; }
-.table .number { font-weight: 700; text-align: right; }
-.me { background: rgb(245 158 11 / 0.12); }
-.me th,
-.me td { color: var(--amber, #f59e0b); }
-.table + .muted { margin-top: 12px; }
-
 @media (max-width: 560px) {
     .panel { padding: 16px 14px; }
     .buckets { gap: 8px; }
@@ -108,5 +95,4 @@
     .action,
     .button { width: 100%; }
     .action { flex-direction: column; align-items: stretch; }
-    .wide { display: none; }
 }

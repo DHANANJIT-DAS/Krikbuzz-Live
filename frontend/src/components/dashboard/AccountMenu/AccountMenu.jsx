@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useDispatch } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
 import { logOutUser } from "@/features/auth/authThunks";
-import styles from "../shared/styles.js";
+import styles from "./AccountMenu.module.css";
 
 export default function AccountMenu({ user }) {
     const [open, setOpen] = useState(false);

@@ -1,0 +1,119 @@
+.score {
+    display: grid;
+    grid-template-columns: minmax(210px, 0.85fr) minmax(0, 1.15fr) minmax(170px, 0.7fr);
+    padding: 20px 0;
+}
+
+.score > div { padding: 0 20px; }
+.score > div + div { border-left: 1px solid var(--line); }
+
+.label {
+    font: 400 12px/1.4 var(--mono);
+    text-transform: uppercase;
+}
+
+.runs {
+    margin-top: 4px;
+    font: 700 40px/1.1 var(--display);
+    white-space: nowrap;
+}
+
+.overs {
+    margin-left: 4px;
+    color: var(--amber);
+    font: 400 20px/1 var(--mono);
+    text-transform: uppercase;
+}
+
+.rates {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
+    gap: 12px;
+    margin: 16px 0 0;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    font: 700 13px/1.4 var(--mono);
+}
+
+.rates dt {
+    color: var(--muted);
+    font-weight: 400;
+}
+
+.rates dd { margin: 0; }
+
+.players {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 14px;
+}
+
+.player {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 12px;
+    color: var(--muted);
+}
+
+.figures {
+    font: 400 13px/1.4 var(--mono);
+    white-space: nowrap;
+}
+
+.striker .playerName { color: var(--cyan); font-weight: 600; }
+.bowler .playerName { color: var(--amber); font-weight: 600; }
+
+.striker .figures,
+.bowler .figures {
+    color: var(--text);
+    font-weight: 700;
+}
+
+.bowler {
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+}
+
+.over {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.overHead {
+    display: flex;
+    justify-content: space-between;
+    font: 400 12px/1.4 var(--mono);
+    text-transform: uppercase;
+}
+
+.overHead span { color: var(--muted); }
+
+.overBalls {
+    display: grid;
+    grid-template-columns: repeat(var(--half), minmax(0, 1fr)); /* two rows. Wides make an over longer */
+    gap: 6px;
+    margin-top: 10px;
+}
+
+@media (max-width: 1180px) {
+    .score { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); }
+    .score > .over { grid-column: 1 / -1; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); border-left: 0; }
+    .overBalls { grid-template-columns: repeat(var(--row), minmax(0, 1fr)); }
+}
+
+/* [data-show] makes it stronger than the tab rules in Dashboard.module.css. */
+@media (max-width: 760px) {
+    [data-section='live'] .score[data-show] { display: grid; }
+}
+
+@media (max-width: 560px) {
+    .score { grid-template-columns: minmax(0, 1fr); padding: 16px 0; }
+    .score > div { padding: 0 14px; }
+    .score > .players,
+    .score > .over { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); border-left: 0; }
+}

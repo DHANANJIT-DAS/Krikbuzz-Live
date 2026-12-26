@@ -1,4 +1,4 @@
-import styles from "./styles.js";
+import shared from "./shared.module.css";
 
 const ICONS = {
     live: <><rect x="4" y="4" width="16" height="16" rx="2" /><path d="M8.5 16v-4M12 16V8M15.5 16v-6" /></>,
@@ -12,7 +12,7 @@ const ICONS = {
 
 export default function Icon({ name, size = 20 }) {
     return (
-        <svg className={styles.icon} width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+        <svg className={shared.icon} width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
             {ICONS[name]}
         </svg>
     );

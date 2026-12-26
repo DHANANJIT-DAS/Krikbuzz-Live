@@ -5,7 +5,6 @@ import { useDispatch } from "react-redux";
 import { logInUser } from "@/features/auth/authThunks";
 import { AuthLayout, Field, FormAlert, PasswordField, SubmitButton, authStyles } from "@/components/AuthLayout/AuthLayout.jsx";
 
-// The password has no length rule here: only the server knows if it is the right one.
 const schema = yup.object({
     email: yup.string().trim().lowercase().required("Enter your email.").email("Enter a valid email."),
     password: yup.string().required("Enter your password."),
@@ -15,14 +14,13 @@ export default function LogIn() {
     const dispatch = useDispatch();
     const { register, handleSubmit, setError, setFocus, formState: { errors, isSubmitting } } = useForm({
         resolver: yupResolver(schema),
-        mode: "onTouched", // first check when the fan leaves a field, then on every key press
+        mode: "onTouched",
         defaultValues: { email: "", password: "" },
     });
 
     const onSubmit = async (values) => {
         try {
             await dispatch(logInUser(values)).unwrap();
-            // Nothing else to do: the slice sets isAuthenticated, and AuthPage sends the fan on.
         } catch (message) {
             setError("root.server", { message: String(message) });
             setFocus("password", { shouldSelect: true });

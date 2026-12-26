@@ -3,7 +3,9 @@ import { useDispatch, useSelector } from "react-redux";
 import { selectChat } from "@/features/chat/chatSlice";
 import { fetchChat } from "@/features/chat/chatThunks";
 import SignInLink from "../shared/SignInLink.jsx";
-import styles, { cx } from "../shared/styles.js";
+import { cx } from "../shared/cx.js";
+import shared from "../shared/shared.module.css";
+import styles from "./FanRoom.module.css";
 import ChatForm from "./ChatForm.jsx";
 import ChatMessages from "./ChatMessages.jsx";
 
@@ -23,10 +25,10 @@ export default function FanRoom({ matchId, user, fansCount, connection }) {
     }, [dispatch, matchId, connection]);
 
     return (
-        <section id="chat" tabIndex={-1} aria-labelledby="chat-title" className={cx("panel", "room")} data-show="chat">
-            <div className={styles.panelHead}>
-                <h2 id="chat-title" className={styles.panelTitle}>Fan room</h2>
-                {fansCount != null && <p className={cx("panelMeta", "green")}>{fansCount} online</p>}
+        <section id="chat" tabIndex={-1} aria-labelledby="chat-title" className={cx(shared.panel, styles.room)} data-show="chat">
+            <div className={shared.panelHead}>
+                <h2 id="chat-title" className={shared.panelTitle}>Fan room</h2>
+                {fansCount != null && <p className={cx(shared.panelMeta, shared.green)}>{fansCount} online</p>}
             </div>
 
             {/* In the CSS this box is turned upside down (column-reverse), so it opens at the newest
@@ -38,7 +40,7 @@ export default function FanRoom({ matchId, user, fansCount, connection }) {
             {/* Everybody can read the chat. Only fans with an account can write. */}
             {user
                 ? <ChatForm matchId={matchId} onSend={showNewest} />
-                : <p className={styles.send}><SignInLink className="chatSignIn">Sign in to chat</SignInLink></p>}
+                : <p className={styles.send}><SignInLink className={styles.chatSignIn}>Sign in to chat</SignInLink></p>}
         </section>
     );
 }

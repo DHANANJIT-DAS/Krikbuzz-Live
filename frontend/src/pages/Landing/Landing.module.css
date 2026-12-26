@@ -1,6 +1,4 @@
-/* Landing page. All colours and fonts come from the variables in index.css. */
 
-/* The area behind the page, seen when you scroll past the end on a phone. */
 :global(body):has(.page) { background: var(--color-obsidian); }
 
 .page {

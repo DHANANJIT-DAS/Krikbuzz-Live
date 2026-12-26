@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { useDispatch } from "react-redux";
 import { sendChatMessage } from "@/features/chat/chatThunks";
 import Icon from "../shared/Icon.jsx";
-import styles from "../shared/styles.js";
+import styles from "./FanRoom.module.css";
 
 const CHAT_MAX_LENGTH = 300; // the same as in the ChatMessage model
 

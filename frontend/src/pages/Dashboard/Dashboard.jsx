@@ -18,7 +18,7 @@ import Rail from "@/components/dashboard/Rail/Rail.jsx";
 import ScorePanel from "@/components/dashboard/ScorePanel/ScorePanel.jsx";
 import styles from "./Dashboard.module.css";
 
-const SHORT_SCREEN = "(max-width: 760px)"; // the same width as in the CSS
+const SHORT_SCREEN = "(max-width: 760px)";
 
 
 export default function Dashboard() {
@@ -57,10 +57,10 @@ export default function Dashboard() {
     if (entry?.status === "failed") return <LoadFailed onRetry={() => dispatch(fetchMatch(matchId))} />;
     if (!matchScore) return <Loading />;
 
-    const rows = board?.cycle === matchScore.cycle ? board.rows : []; // [] at the start of a new match
+    const rows = board?.cycle === matchScore.cycle ? board.rows : []; 
     const myPicks = Object.values(picks).filter((pick) => pick.cycle === matchScore.cycle);
     const you = {
-        rank: rows.find((row) => row.userId === userId)?.rank ?? null, // null: not in the top 50
+        rank: rows.find((row) => row.userId === userId)?.rank ?? null,
         points: myPicks.reduce((sum, pick) => sum + (pick.points ?? 0), 0),
         hasPlayed: myPicks.some((pick) => pick.points !== null),
     };

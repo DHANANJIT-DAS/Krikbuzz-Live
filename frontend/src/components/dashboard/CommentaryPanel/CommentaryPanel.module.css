@@ -1,0 +1,70 @@
+.empty {
+    padding: 28px 20px;
+    color: var(--muted);
+}
+
+.feedRow {
+    display: grid;
+    grid-template-columns: 44px 32px minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+    padding: 14px 20px;
+}
+
+.feedRow + .feedRow { border-top: 1px solid var(--line); }
+
+.feedAt {
+    padding-top: 6px;
+    color: var(--muted);
+    font: 400 13px/1.4 var(--mono);
+}
+
+/* .feedRow makes it stronger than .ball in shared.module.css. */
+.feedRow .feedBall {
+    min-width: 32px;
+    min-height: 32px;
+    padding: 0;
+    font-size: 12px;
+}
+
+.feedText {
+    padding-top: 4px;
+    color: var(--muted);
+}
+
+.feedText strong { color: var(--text); font-weight: 600; }
+
+.feedBright .feedAt { color: var(--amber); }
+.feedBright .feedText { color: var(--text); }
+.feedBright .feedText strong { color: var(--cyan); }
+
+.feedWicket .feedText { color: var(--text); }
+.feedWicket .feedAt,
+.feedWicket .feedText strong { color: var(--rose); }
+
+.overEnd {
+    color: var(--green);
+    font: 400 12px/1.4 var(--mono);
+    text-transform: uppercase;
+}
+
+.more {
+    width: 100%;
+    min-height: 44px;
+    border: 0;
+    border-top: 1px solid var(--line);
+    background: none;
+    color: var(--cyan);
+    font: 700 12px/1 var(--mono);
+    text-transform: uppercase;
+}
+
+.more:hover { background: var(--tile); }
+
+@media (max-width: 760px) {
+    .feedRow { grid-template-columns: 38px 32px minmax(0, 1fr); gap: 10px; padding: 12px 14px; }
+}
+
+@media (max-width: 560px) {
+    .panelDetail { display: none; }
+}

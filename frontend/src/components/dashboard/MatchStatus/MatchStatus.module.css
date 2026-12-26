@@ -1,0 +1,32 @@
+/* Together with .page of Dashboard.module.css; "main" makes it stronger than .page. */
+main.notFound {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    grid-template: none;
+    gap: 14px;
+    padding: 24px;
+    text-align: center;
+}
+
+.notFoundTitle { font: 700 30px/1.2 var(--display); }
+
+.primaryButton {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    min-height: 44px;
+    padding: 0 20px;
+    border: 0;
+    border-radius: 4px;
+    background: var(--cyan);
+    color: var(--on-bright);
+    font: 700 13px/1 var(--mono);
+    text-transform: uppercase;
+}
+
+.primaryButton:hover { background: #67e8f9; }
+
+@media (max-width: 760px) {
+    .primaryButton { min-height: 48px; }
+}

@@ -2,7 +2,9 @@ import { Link } from "react-router-dom";
 import Logo from "@/components/Logo.jsx";
 import AccountMenu from "../AccountMenu/AccountMenu.jsx";
 import Icon from "../shared/Icon.jsx";
-import styles, { cx } from "../shared/styles.js";
+import { cx } from "../shared/cx.js";
+import shared from "../shared/shared.module.css";
+import styles from "./Rail.module.css";
 
 // Phone: Live, Predict (with the leaderboard), Chat, Ask. Wide screen: Live, Predict, Board, Chat.
 const SECTIONS = [
@@ -17,14 +19,14 @@ const SECTIONS = [
 export default function Rail({ section, onNavigate, rank, user }) {
     return (
         <div className={styles.rail}>
-            <Link to="/" className={styles.logo} aria-label="Krikbuzz Live, home"><Logo size={44} /></Link>
+            <Link to="/" className={shared.logo} aria-label="Krikbuzz Live, home"><Logo size={44} /></Link>
             <nav aria-label="Match sections" className={styles.nav}>
                 {SECTIONS.map(({ id, label, only }) => (
                     <button
                         key={id}
                         type="button"
                         title={label}
-                        className={cx("navButton", section === id && "navOn", only)}
+                        className={cx(styles.navButton, section === id && styles.navOn, only && styles[only])}
                         aria-current={section === id ? "true" : undefined}
                         onClick={() => onNavigate(id)}
                     >

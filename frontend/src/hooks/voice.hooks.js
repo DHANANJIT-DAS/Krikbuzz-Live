@@ -1,19 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-// Voice for "Ask the match". The browser does both jobs, so it needs no package and no key:
-//   SpeechRecognition  turns the fan's voice into text
-//   speechSynthesis    reads the answer aloud
-//
-//   const voice = useVoice((question) => ask(question));
-//   voice.listen()      start the microphone. The function above gets the question.
-//   voice.speak(text)   read a text aloud
-//
-// Chrome, Edge and Safari can listen. In a browser that cannot, `canListen` is false.
 
 const Recognition = window.webkitSpeechRecognition;
-const LANGUAGE = "en-IN"; // English, as it is spoken in India. It knows more Indian names.
-const FIRST_WORD_MS = 8000; // the fan must start to speak in this time
-const PAUSE_MS = 1800;      // he is finished when he is silent for this time
+const LANGUAGE = "en-IN";
+const FIRST_WORD_MS = 8000;
+const PAUSE_MS = 1800; 
 
 const PROBLEMS = {
     "not-allowed": "The microphone is blocked. Allow it in your browser, or type your question.",

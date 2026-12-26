@@ -1,0 +1,110 @@
+/* The left rail on a wide screen, the bottom tab bar on a phone. */
+
+.rail {
+    grid-row: 1 / -1;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100vh;
+    padding: 12px 0 16px;
+    border-right: 1px solid var(--line);
+    background: var(--panel);
+}
+
+.nav {
+    display: grid;
+    gap: 12px;
+    margin-top: 28px;
+}
+
+.navButton {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background: none;
+    color: var(--muted);
+}
+
+.navButton:hover { color: var(--text); }
+
+.navOn,
+.navOn:hover {
+    border-color: rgb(245 158 11 / 0.4);
+    background: var(--tile);
+    color: var(--amber);
+}
+
+.navLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+.railFoot {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    margin-top: auto;
+}
+
+.railRank {
+    color: var(--amber);
+    font: 700 13px/1 var(--mono);
+}
+
+/* The Ask button is only for phones, and the Board button only for wide screens. */
+.navPhone { display: none; }
+
+@media (max-width: 760px) {
+    .rail {
+        position: fixed;
+        inset: auto 0 0;
+        height: var(--tabs);
+        padding: 0 0 env(safe-area-inset-bottom);
+        border: 0;
+        border-top: 1px solid var(--line-strong);
+    }
+
+    .rail > a,
+    .railFoot { display: none; }
+
+    .nav {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0;
+        width: 100%;
+        height: 60px;
+        margin: 0;
+    }
+
+    .navButton {
+        gap: 3px;
+        align-content: center;
+        width: auto;
+        height: 60px;
+        border: 0;
+        border-top: 2px solid transparent;
+        border-radius: 0;
+    }
+
+    .navOn,
+    .navOn:hover { border-top-color: var(--amber); }
+
+    .navWide { display: none; }
+    .navPhone { display: grid; }
+
+    .navLabel {
+        position: static;
+        width: auto;
+        height: auto;
+        clip-path: none;
+        font: 700 12px/1.2 var(--mono);
+    }
+}

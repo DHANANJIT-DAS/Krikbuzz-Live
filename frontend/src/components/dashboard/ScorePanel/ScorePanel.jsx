@@ -1,5 +1,7 @@
 import { ballTone, oversOf, plural, strikeRate } from "../shared/format.js";
-import styles, { cx } from "../shared/styles.js";
+import { cx } from "../shared/cx.js";
+import shared from "../shared/shared.module.css";
+import styles from "./ScorePanel.module.css";
 
 export default function ScorePanel({ matchScore, balls }) {
     const { score, partnership, batters, bowler } = matchScore;
@@ -16,9 +18,9 @@ export default function ScorePanel({ matchScore, balls }) {
     const grid = { "--half": Math.max(3, Math.ceil(slots / 2)), "--row": slots <= 8 ? slots : Math.ceil(slots / 2) };
 
     return (
-        <section id="live" tabIndex={-1} aria-label="Score" className={cx("panel", "score")} data-show="live">
+        <section id="live" tabIndex={-1} aria-label="Score" className={cx(shared.panel, styles.score)} data-show="live">
             <div className={styles.scoreMain}>
-                <p className={cx("label", "cyan")}>Score telemetry</p>
+                <p className={cx(styles.label, shared.cyan)}>Score telemetry</p>
                 <p className={styles.runs}>
                     {score.runs}/{score.wickets} <span className={styles.overs}>{score.overs} ov</span>
                 </p>
@@ -33,17 +35,17 @@ export default function ScorePanel({ matchScore, balls }) {
 
             <div className={styles.players}>
                 {batters.map((batter) => (
-                    <p key={batter.id} className={cx("player", batter.onStrike && "striker")}>
+                    <p key={batter.id} className={cx(styles.player, batter.onStrike && styles.striker)}>
                         <span className={styles.playerName}>
                             {batter.name}
-                            {batter.onStrike && <><span aria-hidden="true"> *</span><span className={styles.srOnly}> (on strike)</span></>}
+                            {batter.onStrike && <><span aria-hidden="true"> *</span><span className={shared.srOnly}> (on strike)</span></>}
                         </span>
                         <span className={styles.figures}>{batter.runs} ({batter.balls}) · SR {strikeRate(batter)}</span>
                     </p>
                 ))}
                 {bowler && (
-                    <p className={cx("player", "bowler")}>
-                        <span className={styles.playerName}>{bowler.name}<span className={styles.srOnly}> (bowling)</span></span>
+                    <p className={cx(styles.player, styles.bowler)}>
+                        <span className={styles.playerName}>{bowler.name}<span className={shared.srOnly}> (bowling)</span></span>
                         <span className={styles.figures}>{bowler.wickets}/{bowler.runs} ({oversOf(bowler.legalBalls)})</span>
                     </p>
                 )}
@@ -52,14 +54,14 @@ export default function ScorePanel({ matchScore, balls }) {
             <div className={styles.over}>
                 <p className={styles.overHead}>
                     <span>Over {current ? latest.over : 1}</span>
-                    <strong className={styles.green}>{plural(overRuns, "run")}</strong>
+                    <strong className={shared.green}>{plural(overRuns, "run")}</strong>
                 </p>
                 <ol className={styles.overBalls} style={grid} aria-label="Balls in this over">
                     {over.map((ball) => (
-                        <li key={ball.seq} className={cx("ball", ballTone(ball))}>{ball.label}</li>
+                        <li key={ball.seq} className={cx(shared.ball, shared[ballTone(ball)])}>{ball.label}</li>
                     ))}
                     {Array.from({ length: legalLeft }, (_, i) => (
-                        <li key={`next-${i}`} aria-hidden="true" className={cx("ball", i === 0 ? "ballNext" : "ballEmpty")}>·</li>
+                        <li key={`next-${i}`} aria-hidden="true" className={cx(shared.ball, i === 0 ? shared.ballNext : shared.ballEmpty)}>·</li>
                     ))}
                 </ol>
             </div>

@@ -1,4 +1,3 @@
-/* Login and signup pages. All colours and fonts come from the variables in index.css. */
 
 :global(body):has(.page) { background: var(--color-obsidian); }
 

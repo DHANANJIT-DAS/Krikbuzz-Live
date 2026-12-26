@@ -1,7 +1,9 @@
 import { useState } from "react";
 import Icon from "../shared/Icon.jsx";
 import { ballTone, headline, plural, whoToWhom } from "../shared/format.js";
-import styles, { cx } from "../shared/styles.js";
+import { cx } from "../shared/cx.js";
+import shared from "../shared/shared.module.css";
+import styles from "./CommentaryPanel.module.css";
 
 const FIRST_BALLS = 6;
 
@@ -10,13 +12,13 @@ export default function CommentaryPanel({ balls }) {
     const latest = balls[0];
 
     return (
-        <section aria-labelledby="commentary-title" className={styles.panel} data-show="live">
-            <div className={styles.panelHead}>
-                <h2 id="commentary-title" className={styles.panelTitle}>
-                    <span className={styles.cyan}><Icon name="mic" /></span> Live commentary
+        <section aria-labelledby="commentary-title" className={shared.panel} data-show="live">
+            <div className={shared.panelHead}>
+                <h2 id="commentary-title" className={shared.panelTitle}>
+                    <span className={shared.cyan}><Icon name="mic" /></span> Live commentary
                 </h2>
                 {latest && (
-                    <p className={styles.panelMeta}>
+                    <p className={shared.panelMeta}>
                         Over {latest.over}
                         <span className={styles.panelDetail}> · {whoToWhom(latest)}</span>
                     </p>
@@ -30,14 +32,14 @@ export default function CommentaryPanel({ balls }) {
                     {balls.slice(0, shown).map((ball, index) => (
                         <li
                             key={ball.seq}
-                            className={cx("feedRow", (index === 0 || ball.boundary) && "feedBright", ball.wicket && "feedWicket")}
+                            className={cx(styles.feedRow, (index === 0 || ball.boundary) && styles.feedBright, ball.wicket && styles.feedWicket)}
                         >
                             <span className={styles.feedAt}>{ball.over - 1}.{ball.ball}</span>
-                            <span aria-hidden="true" className={cx("ball", "feedBall", ballTone(ball))}>{ball.label}</span>
+                            <span aria-hidden="true" className={cx(shared.ball, styles.feedBall, shared[ballTone(ball)])}>{ball.label}</span>
                             <p className={styles.feedText}>
                                 {ball.commentary ? (
                                     <>
-                                        <span className={styles.srOnly}>{headline(ball)}</span>
+                                        <span className={shared.srOnly}>{headline(ball)}</span>
                                         {ball.commentary.text}
                                     </>
                                 ) : (

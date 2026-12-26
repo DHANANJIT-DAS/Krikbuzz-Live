@@ -1,0 +1,112 @@
+.room {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.messages {
+    display: flex;
+    flex: 1;
+    flex-direction: column-reverse; /* starts at the newest message */
+    min-height: 0;
+    padding: 18px 20px;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+    overscroll-behavior: contain;
+}
+
+.sender { font: 700 13px/1.4 var(--mono); }
+
+/* margin-bottom: auto keeps a short chat at the top of the box. */
+.messageList,
+.chatNote { margin-bottom: auto; }
+.messageList { display: grid; gap: 12px; }
+.chatNote { color: var(--muted); }
+
+.chatRetry {
+    padding: 6px 4px;
+    border: 0;
+    background: none;
+    color: var(--cyan);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.chatProblem { flex-basis: 100%; color: var(--rose); font-size: 13px; }
+.chatProblem:empty { display: none; }
+
+.chatSignIn {
+    display: grid;
+    flex: 1;
+    place-items: center;
+    min-height: 44px;
+    border: 1px solid var(--cyan);
+    border-radius: 4px;
+    color: var(--cyan);
+    font: 700 13px/1.4 var(--mono);
+    text-transform: uppercase;
+}
+
+.send {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px 14px;
+    border-top: 1px solid var(--line);
+}
+
+.input {
+    flex: 1;
+    width: 0;
+    min-width: 0;
+    height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--field-line);
+    border-radius: 4px;
+    background: var(--tile);
+    color: var(--text);
+    font: 400 16px/1 var(--body); /* 16px: iPhones zoom in on smaller inputs */
+}
+
+.input::placeholder { color: var(--muted); opacity: 1; }
+
+.sendButton {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 4px;
+    background: var(--cyan);
+    color: var(--on-bright);
+}
+
+.sendButton:hover { background: #67e8f9; }
+
+.sendButton:disabled {
+    background: #2a313d;
+    color: #b4bcc9;
+    cursor: default;
+}
+
+.removed { color: var(--muted); font-style: italic; }
+
+@media (max-width: 980px) {
+    .room { flex: none; height: 460px; }
+}
+
+@media (max-width: 760px) {
+    /* The chat tab fills the screen. [data-show] makes it stronger than the tab rules in Dashboard.module.css. */
+    [data-section='chat'] .room[data-show] {
+        display: flex;
+        flex: 1;
+        align-self: stretch;
+        height: auto;
+        min-height: 0;
+    }
+
+    .messages { padding: 14px; }
+}

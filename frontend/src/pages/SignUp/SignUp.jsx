@@ -25,14 +25,13 @@ export default function SignUp() {
     const dispatch = useDispatch();
     const { register, handleSubmit, setError, formState: { errors, isSubmitting } } = useForm({
         resolver: yupResolver(schema),
-        mode: "onTouched", // first check when the fan leaves a field, then on every key press
+        mode: "onTouched",
         defaultValues: { name: "", email: "", password: "" },
     });
 
     const onSubmit = async (values) => {
         try {
             await dispatch(signUpUser(values)).unwrap();
-            // Nothing else to do: the slice sets isAuthenticated, and AuthPage sends the fan on.
         } catch (message) {
             if (/already|exist|taken|registered/i.test(message)) {
                 setError("email", { type: "taken", message: "That email is already registered." }, { shouldFocus: true });

@@ -1,0 +1,56 @@
+.account { position: relative; }
+
+.avatar {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    background: var(--tile);
+    color: var(--cyan);
+    font: 700 13px/1 var(--mono);
+}
+
+.avatar:hover { border-color: var(--cyan); }
+
+.menu {
+    position: absolute;
+    bottom: 0;
+    left: calc(100% + 12px);
+    width: 220px;
+    padding: 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    background: var(--tile);
+    box-shadow: 0 16px 40px rgb(0 0 0 / 0.5);
+}
+
+.menuName { font-weight: 600; }
+
+.menuMeta {
+    overflow: hidden;
+    color: var(--muted);
+    font-size: 13px;
+    text-overflow: ellipsis;
+}
+
+.menuItem {
+    display: grid;
+    align-items: center;
+    width: 100%;
+    min-height: 44px;
+    margin-top: 10px;
+    padding: 0 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 4px;
+    background: var(--panel);
+    font-weight: 600;
+    text-align: left;
+}
+
+.menuItem:hover { border-color: var(--cyan); }
+
+@media (max-width: 760px) {
+    .menu { top: calc(100% + 8px); right: 0; bottom: auto; left: auto; white-space: normal; }
+}

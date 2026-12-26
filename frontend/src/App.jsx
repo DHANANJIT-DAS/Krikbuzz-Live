@@ -14,8 +14,6 @@ export default function App () {
             <Route path = "/signup" element = {<SignUp/>} />
             <Route path = "/login" element = {<LogIn/>} />
             <Route path = "/dashboard" element = {<Dashboard/>} />
-            
         </Routes>
-
     );
 }
