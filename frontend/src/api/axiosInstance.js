@@ -3,7 +3,7 @@ import store from "@/store/store.js";
 import { selectAccessToken, clearError } from "@/features/auth/authSlice.js";
 import { refreshUser } from "@/features/auth/authThunks";
 
-const BASE_URL = import.meta.env.SERVER_BASE_URL || "http://localhost:8080/api";
+const BASE_URL = import.meta.env.SERVER_BASE_URL;
 
 const apiClient = axios.create({
     baseURL: BASE_URL,
