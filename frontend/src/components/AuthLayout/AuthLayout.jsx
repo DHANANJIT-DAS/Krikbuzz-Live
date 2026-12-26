@@ -10,7 +10,7 @@ import styles from "./AuthLayout.module.css";
 
 const DESK = "/dashboard";
 
-export function AuthLayout ({ title, text, socialText, switchText, switchLink, switchTo, children }) {
+export function AuthLayout ({ title, text, switchText, switchLink, switchTo, children }) {
     const dispatch = useDispatch();
     const location = useLocation();
     const isAuthenticated = useSelector(selectIsAuthenticated);
@@ -55,33 +55,12 @@ export function AuthLayout ({ title, text, socialText, switchText, switchLink, s
                         <p className={styles.text}>{text}</p>
                     </div>
                     {children}
-                    <p className={styles.or}><span>or</span></p>
-                    <SocialButtons text={socialText} />
                     <p className={styles.switch}>
                         {/* state keeps the page to return to, also when the fan changes form */}
                         {switchText} <Link to={switchTo} state={location.state} className={styles.link}>{switchLink}</Link>
                     </p>
                 </div>
             </main>
-        </div>
-    );
-}
-
-// The server has no Google or Apple login yet, so a click only shows a message. When the server
-// has the route, replace the onClick of that button with:
-//     window.location.href = "http://localhost:8080/api/auth/google";
-function SocialButtons({ text }) {
-    const [clicked, setClicked] = useState(null);
-    return (
-        <div className={styles.social}>
-            {["Google", "Apple"].map((name) => (
-                <button key={name} type="button" className={styles.socialButton} onClick={() => setClicked(name)}>
-                    {text} {name}
-                </button>
-            ))}
-            <p role="status" className={styles.socialNote}>
-                {clicked && `${clicked} is not ready yet. Please use your email for now.`}
-            </p>
         </div>
     );
 }

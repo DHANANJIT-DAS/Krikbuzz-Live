@@ -46,7 +46,6 @@ export default function SignUp() {
         <AuthLayout
             title="Create Fan Account"
             text="Claim your Club Pool name and call the next over."
-            socialText="Sign up with"
             switchText="Already have an account?"
             switchLink="Sign in to Desk"
             switchTo="/login"

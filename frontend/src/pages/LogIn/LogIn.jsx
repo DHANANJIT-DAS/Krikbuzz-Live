@@ -33,7 +33,6 @@ export default function LogIn() {
         <AuthLayout
             title="Sign In to Desk"
             text="Get back to your predictions and your place in the Club Pool."
-            socialText="Sign in with"
             switchText="New to Krikbuzz Live?"
             switchLink="Create a fan account"
             switchTo="/signup"
