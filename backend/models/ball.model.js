@@ -179,7 +179,7 @@ const BallSchema = new mongoose.Schema({
 
 BallSchema.index({ matchId: 1, seq: 1 }, { unique: true });
 BallSchema.index({ matchId: 1, cycle: 1, seq: 1 });
-BallSchema.index({ at: 1 }, { expireAfterSeconds: 24 * 60 * 60, partialFilterExpression: { matchId: "demo" } });
+BallSchema.index({ at: 1 }, { expireAfterSeconds: 2 * 60 * 60, partialFilterExpression: { matchId: "demo" } });
 
 
 export function toMessage (doc) {
