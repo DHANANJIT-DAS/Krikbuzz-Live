@@ -13,7 +13,7 @@ const LONGEST_WAIT_MS = 10_000;
 const SILENCE_MS = 12_000;
 
 function socketUrl(matchId, since) {
-    const url = new URL("/ws", import.meta.env.VITE_WS_URL || new URL(apiClient.defaults.baseURL ?? "", window.location.href));
+    const url = new URL("/ws", import.meta.env.VITE_SERVER_BASE_URL || new URL(apiClient.defaults.baseURL ?? "", window.location.href));
     url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
     url.searchParams.set("matchId", matchId);
     url.searchParams.set("since", since);
