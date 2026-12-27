@@ -3,8 +3,10 @@ import store from "@/store/store.js";
 import { selectAccessToken, clearError } from "@/features/auth/authSlice.js";
 import { refreshUser } from "@/features/auth/authThunks";
 
+const BASE_URL = import.meta.env.VITE_SERVER_BASE_URL;
+
 const apiClient = axios.create({
-    baseURL: "/api",
+    baseURL: BASE_URL,
     withCredentials: true,
     headers: {"Content-Type": "application/json"},
     timeout: 15000,
